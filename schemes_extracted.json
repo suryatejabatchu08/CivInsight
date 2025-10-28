@@ -1,0 +1,96 @@
+[
+  {
+    "scheme_name": "25% Capital Investment Subsidy Scheme",
+    "description": "To promote Micro and Small Enterprises and generate employment opportunities in the private sector in Lakshadweep",
+    "state": "Lakshadweep",
+    "ministry": "Union Territory of Lakshadweep",
+    "eligibility": "Individuals above 18 years of age, including women, ex-servicemen, and physically handicapped",
+    "benefits": "25% of the total cost of the Enterprise, limited to a maximum amount of ₹6.25 lakhs",
+    "category": "Micro and Small Enterprises",
+    "age_group": "Above 18 years",
+    "class_level": "Unemployed youth and local entrepreneurs"
+  },
+  {
+    "scheme_name": "40% Subsidy On Hank Yarn, Dyes & Chemicals Scheme",
+    "description": "Subsidy Scheme by the Department of Handlooms & Textiles, Government of Andhra Pradesh",
+    "state": "Andhra Pradesh",
+    "ministry": "Department of Handlooms & Textiles",
+    "eligibility": "Handloom Weaver Cooperative Societies for providing work to weaver members",
+    "benefits": "40% subsidy on the purchases / procurements of Hank Yarn, Dyes & Chemicals from NHDC & APCO",
+    "category": "Subsidy Scheme",
+    "age_group": "Not specified",
+    "class_level": "Weaver members of Handloom Weaver Cooperative Societies"
+  },
+  {
+    "scheme_name": "AICTE - Grant For Augmenting Infrastructure In North Eastern Region",
+    "description": "Provides financial assistance to institutions in the North East Region for solving water problems, providing alternative power support and high-speed internet connectivity",
+    "state": "North Eastern Region",
+    "ministry": "Ministry of Education",
+    "eligibility": "Government/ Government-aided technical/ engineering colleges/University Departments including Polytechnic Institutes of North East",
+    "benefits": "Financial assistance for solving water problems, providing alternative power support and high-speed internet connectivity",
+    "category": "Infrastructure",
+    "age_group": "None",
+    "class_level": "Institutional"
+  },
+  {
+    "scheme_name": "ARAVANAIPPU",
+    "description": "Financial assistance scheme to improve the status of the girl child and provide nutritious food",
+    "state": "Puducherry",
+    "ministry": "Department of Women and Child Development",
+    "eligibility": [
+      "Citizen of India",
+      "Native of Puducherry by birth or continuous residence of not less than five years",
+      "Annual family income not exceeding ₹24,000",
+      "At least 18 years old",
+      "Girl child born after 1-4-2005"
+    ],
+    "benefits": "₹1200 financial assistance to lactating mothers",
+    "category": "Child",
+    "age_group": "18 and above",
+    "class_level": "Girl child"
+  },
+  {
+    "scheme_name": "Access To Knowledge For Technology Development And Dissemination (A2K+)",
+    "description": "A scheme to disseminate science, technology and innovation-related information to industries, research and academic institutions",
+    "state": "All States",
+    "ministry": "Ministry Of Science And Technology",
+    "eligibility": "Industry Associations, Central and State Government Departments, National R&D Institutions, Approved Universities and Colleges",
+    "benefits": "Support for manpower, travel, consultation fees, contingencies, consumables, and overhead charges",
+    "category": "Technology Development",
+    "age_group": "All Ages",
+    "class_level": "All Levels"
+  },
+  {
+    "scheme_name": "Atal Amrit Abhiyan Scheme",
+    "description": "A health assurance scheme to provide cashless treatment and coverage of critical care to Below Poverty Line (BPL) population and Low-Income households",
+    "state": "Assam",
+    "ministry": "Government of Assam",
+    "eligibility": "Permanent residents of Assam from Below Poverty Line (BPL) families with an annual income of up to ₹1.2 lakhs",
+    "benefits": "Cashless treatment up to ₹2.00 lakhs per individual annually, coverage of critical care, and travel expenses",
+    "category": "Health",
+    "age_group": "All ages, including children below 18 years",
+    "class_level": "Below Poverty Line (BPL) and Low-Income households"
+  },
+  {
+    "scheme_name": "Annal Ambedkar Business Champions Scheme",
+    "description": "The scheme provides a 35% capital subsidy and a 6% interest subvention for loans to procure machinery and equipment to promote economic development of SC/ST entrepreneurs",
+    "state": "Tamil Nadu",
+    "ministry": "Department of Micro, Small and Medium Enterprises",
+    "eligibility": "Persons belonging to SC/ST communities, resident of Tamil Nadu, 100% ownership by SC/ST persons, age limit 55 years",
+    "benefits": "35% capital subsidy, 6% interest subvention for loans",
+    "category": "Entrepreneurship promotion subsidies",
+    "age_group": "Up to 55 years",
+    "class_level": "SC/ST communities"
+  },
+  {
+    "scheme_name": "Ashraya Adhar Scheme",
+    "description": "Loan Scheme to provide financial assistance for repair, renovation/reconstruction of houses to Scheduled Tribes",
+    "state": "Goa",
+    "ministry": "Department of Tribal Welfare, Government of Goa",
+    "eligibility": "Any person belonging to Scheduled Tribe Community with a house, aged not more than 55 years (relaxed up to 58 years for government employees)",
+    "benefits": "Financial assistance up to ₹ 5,00,000/- at 2% per annum",
+    "category": "Social Welfare",
+    "age_group": "Up to 55 years (relaxed up to 58 years for government employees)",
+    "class_level": "Scheduled Tribe Community"
+  }
+]

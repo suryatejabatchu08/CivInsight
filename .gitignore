@@ -1,0 +1,8 @@
+*.sqlite3
+*.log
+__pycache__/
+*.pyc
+*.pyo
+chroma_db/
+.env
+.venv/
