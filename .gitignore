@@ -6,3 +6,4 @@ __pycache__/
 chroma_db/
 .env
 .venv/
+test_chroma_db/
