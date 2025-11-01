@@ -7,3 +7,7 @@ chroma_db/
 .env
 .venv/
 test_chroma_db/
+check_versions.py
+INSTALLATION_GUIDE.md
+requirements_ordered.txt
+package_versions.txt
