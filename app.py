@@ -33,6 +33,9 @@ import aiofiles
 from hashlib import sha256
 import random
 
+# Import profile API router
+from profile_api import router as profile_router
+
 # Load environment variables
 load_dotenv()
 
@@ -543,6 +546,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Include profile API router
+app.include_router(profile_router)
+
 # Initialize Blockchain for file storage
 blockchain = Blockchain()
 
@@ -628,6 +634,13 @@ async def root():
             "GET /languages": "Get list of supported languages",
             "GET /states": "Get list of Indian states",
             "GET /statistics": "Get scheme statistics",
+            "POST /profile/create": "Create new user profile",
+            "GET /profile/get/{user_id}": "Get user profile by ID",
+            "GET /profile/get-by-email/{email}": "Get user profile by email",
+            "PUT /profile/update/{user_id}": "Update user profile",
+            "DELETE /profile/delete/{user_id}": "Delete user profile",
+            "POST /profile/recommendations": "Get personalized scheme recommendations",
+            "GET /profile/recommendations-simple/{user_id}": "Get simplified personalized recommendations",
             "POST /upload-file": "Upload and encrypt file (stored on blockchain)",
             "GET /download-file/{filename}": "Download and decrypt file",
             "GET /blockchain": "Get blockchain information",
@@ -640,6 +653,8 @@ async def root():
             "Voice input & output",
             "Text-to-speech on demand",
             "Quick scheme summaries",
+            "User profile management",
+            "Personalized scheme recommendations",
             "Blockchain-based encrypted file storage",
             "Government schemes database"
         ]

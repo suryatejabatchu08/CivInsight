@@ -1,0 +1,2 @@
+# Additional requirements for user profile management
+sqlalchemy>=2.0.0

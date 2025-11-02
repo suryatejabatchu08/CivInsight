@@ -13,3 +13,4 @@ requirements_ordered.txt
 package_versions.txt
 SchemeSync-FE/
 translator.py
+user_profiles.db
