@@ -52,6 +52,26 @@ def test_query(question, state=None):
         print(f"Error: {response.text}")
     print("\n" + "="*80 + "\n")
 
+def test_scheme_summary(question, state=None, language="en"):
+    """Test the scheme summary endpoint"""
+    print(f"Testing scheme-summary endpoint with question: '{question}'")
+    
+    payload = {
+        "question": question,
+        "state": state,
+        "language": language
+    }
+    
+    response = requests.post(f"{BASE_URL}/scheme-summary", json=payload)
+    print(f"Status: {response.status_code}")
+    
+    if response.status_code == 200:
+        data = response.json()
+        print(f"\n📋 Summary ({data['language']}):\n{data['summary']}\n")
+    else:
+        print(f"Error: {response.text}")
+    print("\n" + "="*80 + "\n")
+
 if __name__ == "__main__":
     print("🚀 Government Schemes RAG API - Test Script\n")
     print("="*80 + "\n")
@@ -69,3 +89,12 @@ if __name__ == "__main__":
     test_query("What are the schemes for construction workers?", state="Karnataka")
     
     test_query("Tell me about Beti Bachao Beti Padhao scheme")
+    
+    # Test scheme summary endpoint
+    print("\n" + "🔍 TESTING SCHEME SUMMARY ENDPOINT " + "="*50 + "\n")
+    
+    test_scheme_summary("What schemes are available for students in 9th class?")
+    
+    test_scheme_summary("What are the schemes for women entrepreneurs?")
+    
+    test_scheme_summary("Construction worker benefits", state="Karnataka")

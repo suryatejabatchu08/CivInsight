@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Query Demo - Government Schemes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .selector-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .voice-controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .record-btn {
+            padding: 20px 40px;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .record-btn.start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .record-btn.start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .record-btn.stop {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .record-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status {
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .status.recording {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.processing {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .result-content {
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .audio-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .audio-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .audio-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .sources {
+            margin-top: 20px;
+        }
+
+        .source-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+            border-left: 3px solid #ddd;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Voice Query for Government Schemes</h1>
+        <p class="subtitle">Speak in your language, get answers instantly</p>
+
+        <!-- Language Selector -->
+        <div class="selector-group">
+            <label for="language">Select Your Language:</label>
+            <select id="language">
+                <option value="en">English</option>
+                <option value="hi">Hindi (हिंदी)</option>
+                <option value="te">Telugu (తెలుగు)</option>
+                <option value="ta">Tamil (தமிழ்)</option>
+                <option value="ml">Malayalam (മലയാളം)</option>
+                <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                <option value="bn">Bengali (বাংলা)</option>
+                <option value="mr">Marathi (मराठी)</option>
+                <option value="gu">Gujarati (ગુજરાતી)</option>
+            </select>
+        </div>
+
+        <!-- State Selector -->
+        <div class="selector-group">
+            <label for="state">Select State (Optional):</label>
+            <select id="state">
+                <option value="">All States</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="West Bengal">West Bengal</option>
+            </select>
+        </div>
+
+        <!-- Voice Controls -->
+        <div class="voice-controls">
+            <button id="recordBtn" class="record-btn start">
+                🎤 Start Recording
+            </button>
+        </div>
+
+        <!-- Status -->
+        <div id="status" class="status" style="display: none;"></div>
+
+        <!-- Error -->
+        <div id="error" class="error"></div>
+
+        <!-- Results -->
+        <div id="results" class="result-section">
+            <!-- Transcribed Text -->
+            <div class="result-box" id="transcribedBox" style="display: none;">
+                <div class="result-title">📝 You Said:</div>
+                <div class="result-content" id="transcribedText"></div>
+            </div>
+
+            <!-- Answer -->
+            <div class="result-box" id="answerBox" style="display: none;">
+                <div class="result-title">💡 Answer:</div>
+                <div class="result-content" id="answerText"></div>
+                <button id="playAudioBtn" class="audio-btn">
+                    🔊 Listen to Answer
+                </button>
+            </div>
+
+            <!-- Sources -->
+            <div id="sourcesBox" style="display: none;">
+                <div class="result-title">📚 Sources:</div>
+                <div id="sourcesList" class="sources"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:7860';
+        
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+
+        const recordBtn = document.getElementById('recordBtn');
+        const status = document.getElementById('status');
+        const error = document.getElementById('error');
+        const results = document.getElementById('results');
+        const languageSelect = document.getElementById('language');
+        const stateSelect = document.getElementById('state');
+        const playAudioBtn = document.getElementById('playAudioBtn');
+
+        let currentAnswer = '';
+        let currentLanguage = 'en';
+
+        // Start/Stop Recording
+        recordBtn.addEventListener('click', async () => {
+            if (!isRecording) {
+                await startRecording();
+            } else {
+                stopRecording();
+            }
+        });
+
+        // Start Recording
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                
+                // Try to use WAV format if supported, otherwise use webm
+                let options = { mimeType: 'audio/webm' };
+                if (MediaRecorder.isTypeSupported('audio/wav')) {
+                    options = { mimeType: 'audio/wav' };
+                }
+                
+                mediaRecorder = new MediaRecorder(stream, options);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    // Determine the MIME type used
+                    const mimeType = mediaRecorder.mimeType || 'audio/webm';
+                    const audioBlob = new Blob(audioChunks, { type: mimeType });
+                    await processVoiceQuery(audioBlob);
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+
+                // Update UI
+                recordBtn.textContent = '⏹️ Stop Recording';
+                recordBtn.className = 'record-btn stop';
+                showStatus('🎤 Recording... Speak now!', 'recording');
+                hideError();
+                
+            } catch (err) {
+                console.error('Error accessing microphone:', err);
+                showError('Could not access microphone. Please check permissions.');
+            }
+        }
+
+        // Stop Recording
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                
+                recordBtn.textContent = '🎤 Start Recording';
+                recordBtn.className = 'record-btn start';
+                showStatus('⏳ Processing your query...', 'processing');
+            }
+        }
+
+        // Process Voice Query
+        async function processVoiceQuery(audioBlob) {
+            try {
+                const formData = new FormData();
+                formData.append('audio', audioBlob, 'recording.wav');
+                formData.append('language', languageSelect.value);
+                
+                if (stateSelect.value) {
+                    formData.append('state', stateSelect.value);
+                }
+
+                currentLanguage = languageSelect.value;
+
+                const response = await fetch(`${API_URL}/voice-query`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error('Voice query failed');
+                }
+
+                const data = await response.json();
+                displayResults(data);
+                hideStatus();
+                
+            } catch (err) {
+                console.error('Error processing voice query:', err);
+                showError('Failed to process your query. Please try again.');
+                hideStatus();
+                recordBtn.disabled = false;
+            }
+        }
+
+        // Display Results
+        function displayResults(data) {
+            currentAnswer = data.answer;
+
+            // Show transcribed text
+            document.getElementById('transcribedText').textContent = data.transcribed_text;
+            document.getElementById('transcribedBox').style.display = 'block';
+
+            // Show answer
+            document.getElementById('answerText').textContent = data.answer;
+            document.getElementById('answerBox').style.display = 'block';
+
+            // Show sources
+            if (data.sources && data.sources.length > 0) {
+                const sourcesList = document.getElementById('sourcesList');
+                sourcesList.innerHTML = '';
+                
+                data.sources.forEach((source, index) => {
+                    const sourceItem = document.createElement('div');
+                    sourceItem.className = 'source-item';
+                    sourceItem.textContent = `${index + 1}. ${source}`;
+                    sourcesList.appendChild(sourceItem);
+                });
+                
+                document.getElementById('sourcesBox').style.display = 'block';
+            }
+
+            // Show results section
+            results.classList.add('show');
+        }
+
+        // Play Audio
+        playAudioBtn.addEventListener('click', async () => {
+            if (!currentAnswer) return;
+
+            playAudioBtn.disabled = true;
+            playAudioBtn.textContent = '⏳ Generating audio...';
+
+            try {
+                const response = await fetch(`${API_URL}/generate-audio`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: currentAnswer,
+                        language: currentLanguage
+                    })
+                });
+
+                const data = await response.json();
+                const audio = new Audio(`data:audio/mp3;base64,${data.audio}`);
+                
+                audio.onended = () => {
+                    playAudioBtn.disabled = false;
+                    playAudioBtn.textContent = '🔊 Listen to Answer';
+                };
+                
+                audio.play();
+                playAudioBtn.textContent = '🔊 Playing...';
+                
+            } catch (err) {
+                console.error('Error playing audio:', err);
+                showError('Failed to generate audio. Please try again.');
+                playAudioBtn.disabled = false;
+                playAudioBtn.textContent = '🔊 Listen to Answer';
+            }
+        });
+
+        // Helper Functions
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+        }
+
+        function hideStatus() {
+            status.style.display = 'none';
+        }
+
+        function showError(message) {
+            error.textContent = message;
+            error.classList.add('show');
+        }
+
+        function hideError() {
+            error.classList.remove('show');
+        }
+    </script>
+</body>
+</html>

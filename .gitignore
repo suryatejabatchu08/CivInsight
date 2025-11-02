@@ -11,3 +11,5 @@ check_versions.py
 INSTALLATION_GUIDE.md
 requirements_ordered.txt
 package_versions.txt
+SchemeSync-FE/
+translator.py

@@ -16,3 +16,6 @@ deep-translator==1.11.4
 gtts==2.5.0
 SpeechRecognition==3.10.0
 pydub==0.25.1
+cryptography==41.0.4
+aiofiles==23.2.1
+python-multipart==0.0.6
