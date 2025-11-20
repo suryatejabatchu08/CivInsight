@@ -1,12 +1,12 @@
-# 🇮🇳 Government Schemes RAG Chatbot with Multilingual Support
+# Government Schemes RAG Chatbot with Multilingual Support
 
 A Retrieval-Augmented Generation (RAG) based chatbot to help users discover relevant Indian government schemes based on their profile (education level, state, category, etc.). **Now with support for 13+ Indian languages!**
 
 ## 🎯 Features
 
-- **🌍 Multilingual Support**: Query in 13+ Indian languages (Hindi, Telugu, Tamil, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Urdu, Odia, Assamese, English)
-- **🔄 Automatic Translation**: Input and output translation handled seamlessly
-- **🎤 Voice Support Ready**: Audio response generation capability (Text-to-Speech)
+- **Multilingual Support**: Query in 13+ Indian languages (Hindi, Telugu, Tamil, Malayalam, Kannada, Bengali, Marathi, Gujarati, Punjabi, Urdu, Odia, Assamese, English)
+- **Automatic Translation**: Input and output translation handled seamlessly
+- **Voice Support Ready**: Audio response generation capability (Text-to-Speech)
 - **Intelligent Search**: Uses RAG to find relevant government schemes
 - **State-Specific Filtering**: Get schemes specific to your state
 - **Free & Open Source**: Uses free APIs (Groq, HuggingFace, Google Translate)
@@ -139,76 +139,7 @@ User Input (Any Indian Language)
   Final Answer (User's Language)
 ```
 
-## 🎤 Integration with React Frontend
 
-Your React team should implement:
-
-### **1. Language Selection**
-```javascript
-const [selectedLanguage, setSelectedLanguage] = useState('en');
-
-// Fetch available languages
-const languages = await fetch('http://localhost:8000/languages').then(r => r.json());
-```
-
-### **2. Voice Input (Speech-to-Text)**
-```javascript
-// Using Web Speech API
-const recognition = new webkitSpeechRecognition();
-recognition.lang = selectedLanguage; // e.g., 'hi-IN', 'te-IN'
-recognition.onresult = (event) => {
-  const transcript = event.results[0][0].transcript;
-  sendQuery(transcript);
-};
-```
-
-### **3. Text/Voice Query**
-```javascript
-const sendQuery = async (question) => {
-  const response = await fetch('http://localhost:8000/query', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      question: question,
-      state: selectedState,
-      language: selectedLanguage // 'hi', 'te', 'ta', etc.
-    })
-  });
-  
-  const data = await response.json();
-  displayAnswer(data.answer); // Already translated!
-  
-  // Optional: Play audio if available
-  if (data.audio) {
-    playAudio(data.audio);
-  }
-};
-```
-
-### **4. Voice Output (Text-to-Speech)**
-```javascript
-// Option 1: Use backend-generated audio
-const playAudio = (base64Audio) => {
-  const audio = new Audio(`data:audio/mp3;base64,${base64Audio}`);
-  audio.play();
-};
-
-// Option 2: Use browser TTS
-const speak = (text, language) => {
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = language;
-  window.speechSynthesis.speak(utterance);
-};
-```
-
-### **5. UI Language Switching**
-```javascript
-// Use i18n library for UI translation
-import i18n from 'i18next';
-
-// Change UI language based on user selection
-i18n.changeLanguage(selectedLanguage);
-```
 
 ## 📊 Expanding the Database
 
@@ -249,31 +180,6 @@ def fetch_from_datagov_api(api_key):
     return response.json()
 ```
 
-## 🎯 Hackathon Tips
-
-### 1. Improve Accuracy
-- Add more schemes to the database
-- Fine-tune the retrieval parameters (k value, chunk size)
-- Improve the prompt template for better responses
-
-### 2. Add Features
-- Multi-language support (Hindi, regional languages)
-- Document upload (analyze user documents to suggest schemes)
-- Application form generation
-- Email/SMS notifications
-- Bookmark favorite schemes
-
-### 3. Better UI
-- Customize Gradio theme
-- Add scheme comparison feature
-- Add filters (by category, ministry, benefits)
-- Create a timeline of application deadlines
-
-### 4. Deployment
-- Deploy on Hugging Face Spaces (FREE)
-- Use Streamlit Cloud (FREE alternative to Gradio)
-- Deploy on Render/Railway (FREE tiers available)
-
 ## 📁 Project Structure
 
 ```
@@ -312,15 +218,6 @@ pip install -r requirements.txt
 - Reduce chunk size in text splitter
 - Process fewer schemes at once
 
-## 🌟 Key Advantages for Hackathon
-
-1. **Completely Free**: No paid APIs required
-2. **Privacy-Friendly**: Vector DB stored locally
-3. **Scalable**: Easy to add more schemes
-4. **Modern Tech Stack**: RAG is cutting-edge
-5. **Real-World Impact**: Helps citizens access government benefits
-6. **Open Source**: Can be expanded and customized
-
 ## 📝 Sample Questions to Test (Multilingual)
 
 ### English
@@ -349,67 +246,3 @@ pip install -r requirements.txt
 1. "என் மகள் 9வது வகுப்பு படிக்கிறாள். அவளுக்கு என்ன திட்டங்கள் பொருந்தும்?"
 2. "SC மாணவர்களுக்கு என்ன உதவித்தொகை கிடைக்கும்?"
 ```
-
-## 🚀 Future Enhancements
-
-- [x] Multilingual support (13+ Indian languages)
-- [x] Translation layer integration
-- [x] Text-to-Speech capability
-- [ ] Voice input processing in backend
-- [ ] Integration with actual data.gov.in APIs
-- [ ] Mobile app
-- [ ] Scheme recommendation system
-- [ ] Application status tracking
-- [ ] Document verification assistance
-- [ ] Deadline reminders
-- [ ] Offline mode support
-
-## 🎯 Hackathon Tips
-
-### 1. **Improve Multilingual Accuracy**
-- Fine-tune translation prompts
-- Add language-specific context
-- Test with native speakers
-
-### 2. **Add Features**
-- Enable audio responses (uncomment TTS in code)
-- Add voice input processing
-- Document upload for eligibility checking
-- Comparison of multiple schemes
-- Bookmark/save favorite schemes
-
-### 3. **Better UI/UX**
-- Language switcher in header
-- Voice input button
-- Audio playback controls
-- Loading animations during translation
-- Offline language packs
-
-### 4. **Performance Optimization**
-- Cache translations
-- Lazy load audio generation
-- Compress audio responses
-- Use CDN for static assets
-
-## 📞 Support
-
-For issues or questions:
-1. Check the troubleshooting section
-2. Review Groq API documentation: https://console.groq.com/docs
-3. Check LangChain documentation: https://python.langchain.com/
-
-## 📄 License
-
-MIT License - Feel free to use for your hackathon and beyond!
-
-## 🙏 Acknowledgments
-
-- Groq for free LLM API
-- HuggingFace for free embeddings
-- LangChain for RAG framework
-- Gradio for easy UI
-- data.gov.in for open data
-
----
-
-**Good luck with your hackathon! 🎉**
