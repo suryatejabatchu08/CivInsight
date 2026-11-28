@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import re
+from tempfile import NamedTemporaryFile
 from time import perf_counter
 from uuid import uuid4
 
@@ -159,6 +160,9 @@ def summarize(cases):
             "unattributed_passages": sum(
                 not (p["scheme_name"] or p["matched_reference"]) for p in passages
             ),
+            "passages_without_dataset_reference": sum(
+                not p["matched_reference"] for p in passages
+            ),
             "retrieved_passages": len(passages),
         },
         "eligibility_correctness": review_rate(
@@ -243,6 +247,22 @@ def load_live(env_file):
     return run_query, scheme_names_by_passage(), settings
 
 
+def save_report(path, report):
+    """Replace the report only after its updated contents have been written."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    output = NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False
+    )
+    temporary_path = Path(output.name)
+    try:
+        with output:
+            output.write(payload)
+        temporary_path.replace(path)
+    finally:
+        temporary_path.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -256,13 +276,13 @@ def main():
 
     if args.command == "run":
         report = live_report(args.dataset, args.env_file, load_live)
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        save_report(args.output, report)
         print(f"{report['verification']}: {args.output}")
     else:
         report = json.loads(args.report.read_text(encoding="utf-8-sig"))
         if report["cases"]:
             report["metrics"] = summarize(report["cases"])
+            save_report(args.report, report)
 
     if "blocked_reason" in report:
         print(report["blocked_reason"])

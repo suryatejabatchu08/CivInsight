@@ -1,5 +1,8 @@
 import json
 from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
@@ -29,7 +32,7 @@ class ChatEvalFixtureTests(unittest.TestCase):
             SimpleNamespace(page_content=long_passage, metadata={}),
             SimpleNamespace(page_content="Scheme Name: PM-KISAN\nSynthetic passage.", metadata={}),
             SimpleNamespace(page_content="Synthetic mention of Namo Shetkari.", metadata={}),
-            SimpleNamespace(page_content="Filler A", metadata={}),
+            SimpleNamespace(page_content="Scheme Name: Synthetic Other Scheme", metadata={}),
             SimpleNamespace(page_content="Filler B", metadata={}),
             SimpleNamespace(page_content="Filler C", metadata={
                 "slug": "namo-shetkari-mahasanman-nidhi-yojana",
@@ -49,6 +52,11 @@ class ChatEvalFixtureTests(unittest.TestCase):
         self.assertEqual(first["passages"][5]["metadata"], docs[5].metadata)
         self.assertEqual(first["recall_at_5"], 0.5)
         self.assertEqual(second["recall_at_5"], 0.0)
+        self.assertEqual(first["passages"][3]["scheme_name"], "Synthetic Other Scheme")
+        self.assertIsNone(first["passages"][3]["matched_reference"])
+        retrieval = summarize([telugu])["recall_at_5"]
+        self.assertEqual(retrieval["unattributed_passages"], 4)
+        self.assertEqual(retrieval["passages_without_dataset_reference"], 6)
         self.assertEqual(first["english_answer"], "Synthetic English answer")
         self.assertEqual(first["localized_answer"], "కల్పిత సమాధానం")
         self.assertEqual(query.call_args_list[2].kwargs["session_id"], telugu["session_id"])
@@ -86,6 +94,33 @@ class ChatEvalFixtureTests(unittest.TestCase):
         self.assertEqual(report["blocked_reason"], "GROQ_API_KEY is not configured")
         self.assertEqual(report["cases"], [])
         self.assertNotIn("metrics", report)
+
+    def test_summarize_saves_reviewed_metrics_and_preserves_review_fields(self):
+        query = Mock(return_value=SimpleNamespace(
+            english_question="Question",
+            english_answer="Answer",
+            response=SimpleNamespace(answer="Answer"),
+            passages=[],
+        ))
+        cases = replay(self.dataset, query, {})
+        report = {"verification": "live_complete", "cases": cases, "metrics": summarize(cases)}
+        review = cases[-1]["turns"][0]["review"]
+        review.update(eligibility_correct=True, behavior_correct=False, notes="Synthetic review")
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "reviewed report.json"
+            path.write_text(json.dumps(report), encoding="utf-8")
+            command = subprocess.run(
+                [sys.executable, "-m", "evals.chat", "summarize", str(path)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            saved_report = json.loads(path.read_text(encoding="utf-8"))
+
+        self.assertEqual(saved_report["cases"][-1]["turns"][0]["review"], review)
+        self.assertEqual(saved_report["metrics"]["eligibility_correctness"]["rate"], 1.0)
+        self.assertEqual(saved_report["metrics"], json.loads(command.stdout))
 
     def test_failed_turn_skips_its_follow_up_and_keeps_errors_sanitized(self):
         def fail_after_retrieval(on_retrieval, **_):
