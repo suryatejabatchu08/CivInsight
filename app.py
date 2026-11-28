@@ -562,7 +562,8 @@ app.include_router(profile_router)
 blockchain = Blockchain()
 
 # File storage configuration
-UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), "encrypted_uploads")
+STORAGE_DIR = os.getenv("CIVINSIGHT_STORAGE_DIR") or os.path.dirname(__file__)
+UPLOAD_FOLDER = os.path.join(STORAGE_DIR, "encrypted_uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # Mapping of original filename -> encrypted file path
@@ -570,7 +571,7 @@ files_storage = {}
 
 def get_encryption_key_path():
     """Get path to encryption key file"""
-    return os.path.join(os.path.dirname(__file__), "file_encryption.key")
+    return os.path.join(STORAGE_DIR, "file_encryption.key")
 
 # Request models
 class QueryRequest(BaseModel):

@@ -74,6 +74,19 @@ The application will:
 3. Set up the RAG pipeline with translation support
 4. Launch a FastAPI server at http://127.0.0.1:8000
 
+## Docker upload storage
+
+The Docker image reads and writes uploads under `/app/storage`. Keep `encrypted_uploads/` and its matching `file_encryption.key` together on persistent storage. To serve existing uploads, mount the directory containing both at container startup. Preserve the encrypted filenames and the original key.
+
+```powershell
+$storage = (Resolve-Path 'C:/path/to/private-civinsight-storage').Path
+docker build -t civinsight .
+docker run --rm -p 7860:7860 --env-file .env `
+  --mount "type=bind,source=$storage,target=/app/storage" civinsight
+```
+
+For a new installation, use a named volume such as `--mount type=volume,source=civinsight-storage,target=/app/storage`. The first upload creates the key in that volume. Reuse the same volume when replacing the container. Outside Docker, set `CIVINSIGHT_STORAGE_DIR` to use a different storage directory. By default the app uses the directory containing `app.py`.
+
 ## 🎮 How to Use the API
 
 ### 1. **Check Available Languages**

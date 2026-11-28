@@ -8,7 +8,8 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    CIVINSIGHT_STORAGE_DIR=/app/storage
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -28,6 +29,9 @@ COPY . .
 
 # Create directory for ChromaDB persistence
 RUN mkdir -p chroma_db
+
+# Persist encrypted uploads and their matching key together.
+VOLUME ["/app/storage"]
 
 # Expose port for FastAPI (Hugging Face Spaces requirement)
 EXPOSE 7860
