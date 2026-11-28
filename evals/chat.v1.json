@@ -6,9 +6,19 @@
       "aliases": ["PM-KISAN"],
       "official_evidence": [
         {
-          "url": "https://pmkisan.gov.in/",
-          "section": "PM-KISAN Scheme and Scheme Exclusion",
-          "supports": "Central funding, annual benefit in three installments, and the exclusion for people who paid income tax in the last assessment year"
+          "url": "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1705519&lang=2&reg=48",
+          "section": "Features of PM-KISAN Scheme",
+          "supports": "Central scheme funding, landholding requirement, and annual benefit in three installments"
+        },
+        {
+          "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=190752",
+          "section": "Eligibility for PM Kisan Samman Nidhi Scheme",
+          "supports": "Exclusion for people who paid income tax in the last assessment year"
+        },
+        {
+          "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2244630&lang=2&reg=48",
+          "section": "Farmers Corner and Know Your Status",
+          "supports": "The PM-KISAN portal offers an individual payment-status lookup"
         }
       ]
     },
