@@ -11,6 +11,7 @@ from langchain.chains import RetrievalQA
 from langchain.prompts import PromptTemplate
 from langchain.memory import ConversationBufferMemory
 from langchain.chains import ConversationalRetrievalChain
+from langchain_core.callbacks import Callbacks
 from langchain_core.documents import Document
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -449,7 +450,13 @@ Answer:"""
         
         print("QA Chain setup complete!")
     
-    def query_with_memory(self, question: str, session_id: str = "default", state: Optional[str] = None):
+    def query_with_memory(
+        self,
+        question: str,
+        session_id: str = "default",
+        state: Optional[str] = None,
+        callbacks: Callbacks = None,
+    ):
         """
         Query the RAG system with conversation memory
         
@@ -477,7 +484,7 @@ Answer:"""
         )
         
         # Query with conversation history
-        result = qa_chain({"question": question})
+        result = qa_chain({"question": question}, callbacks=callbacks)
         
         return result
     
@@ -712,7 +719,7 @@ async def query_schemes(request: QueryRequest):
     return run_text_query(request).response
 
 
-def run_text_query(request: QueryRequest) -> TextQueryRun:
+def run_text_query(request: QueryRequest, callbacks: Callbacks = None) -> TextQueryRun:
     """Run the text query and retain the evidence used to build the public response."""
     if not request.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty")
@@ -743,7 +750,8 @@ def run_text_query(request: QueryRequest) -> TextQueryRun:
         result = rag_system.query_with_memory(
             question=english_question,
             session_id=request.session_id,
-            state=request.state
+            state=request.state,
+            callbacks=callbacks,
         )
         
         # Extract English answer

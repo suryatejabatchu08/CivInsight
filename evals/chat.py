@@ -58,6 +58,18 @@ def capture_passages(documents, schemes, names_by_passage):
     return passages
 
 
+def record_retrieval(result, documents, schemes, names_by_passage):
+    passages = capture_passages(documents, schemes, names_by_passage)
+    retrieved = {passage["matched_reference"] for passage in passages[:5]}
+    expected = set(result["expected"]["expected_schemes"])
+    hits = sorted(expected & retrieved)
+    result.update({
+        "passages": passages,
+        "recall_at_5": len(hits) / len(expected) if expected else None,
+        "matched_expected_schemes": hits,
+    })
+
+
 def replay(dataset, run_query, names_by_passage):
     cases = []
     run_id = uuid4().hex
@@ -73,13 +85,19 @@ def replay(dataset, run_query, names_by_passage):
                 result["error"] = {"type": "PriorTurnFailed"}
                 continue
 
+            retrievals = []
             started = perf_counter()
+
+            def capture_retrieval(documents):
+                retrievals.append((documents, round((perf_counter() - started) * 1000, 2)))
+
             try:
                 run = run_query(
                     question=turn["question"],
                     state=case["state"],
                     language=case["language"],
                     session_id=session_id,
+                    on_retrieval=capture_retrieval,
                 )
             except Exception as exc:
                 cause = exc.__cause__ or exc.__context__ or exc
@@ -87,20 +105,19 @@ def replay(dataset, run_query, names_by_passage):
                 status = getattr(cause, "status_code", None)
                 if isinstance(status, int):
                     result["error"]["status_code"] = status
+                if retrievals:
+                    documents, result["time_to_retrieval_ms"] = retrievals[-1]
+                    record_retrieval(result, documents, dataset["schemes"], names_by_passage)
                 previous_failed = True
                 continue
             latency_ms = round((perf_counter() - started) * 1000, 2)
-            passages = capture_passages(run.passages, dataset["schemes"], names_by_passage)
-            retrieved = {passage["matched_reference"] for passage in passages[:5]}
-            expected = set(turn["expected_schemes"])
-            hits = sorted(expected & retrieved)
+            if retrievals:
+                result["time_to_retrieval_ms"] = retrievals[-1][1]
+            record_retrieval(result, run.passages, dataset["schemes"], names_by_passage)
             result.update({
                 "english_question": run.english_question,
                 "english_answer": run.english_answer,
                 "localized_answer": run.response.answer,
-                "passages": passages,
-                "recall_at_5": len(hits) / len(expected) if expected else None,
-                "matched_expected_schemes": hits,
                 "latency_ms": latency_ms,
                 "review": {"eligibility_correct": None, "behavior_correct": None, "notes": ""},
             })
@@ -120,12 +137,19 @@ def review_rate(turns, field):
     }
 
 
+def latency_percentiles(values):
+    latencies = sorted(values)
+    return {
+        label: latencies[math.ceil(len(latencies) * fraction) - 1] if latencies else None
+        for label, fraction in (("p50", 0.50), ("p95", 0.95))
+    }
+
+
 def summarize(cases):
     turns = [turn for case in cases for turn in case["turns"]]
     completed = [turn for turn in turns if "error" not in turn]
-    recalls = [turn["recall_at_5"] for turn in completed if turn["recall_at_5"] is not None]
-    latencies = sorted(turn["latency_ms"] for turn in completed)
-    passages = [passage for turn in completed for passage in turn["passages"][:5]]
+    recalls = [turn["recall_at_5"] for turn in turns if turn.get("recall_at_5") is not None]
+    passages = [passage for turn in turns for passage in turn.get("passages", [])[:5]]
     return {
         "completed_turns": len(completed),
         "expected_turns": len(turns),
@@ -148,10 +172,10 @@ def summarize(cases):
             )
             for status in ("answered", "needs_clarification", "insufficient_evidence")
         },
-        "latency_ms": {
-            "p50": latencies[math.ceil(len(latencies) * 0.50) - 1] if latencies else None,
-            "p95": latencies[math.ceil(len(latencies) * 0.95) - 1] if latencies else None,
-        },
+        "latency_ms": latency_percentiles(turn["latency_ms"] for turn in completed),
+        "time_to_retrieval_ms": latency_percentiles(
+            turn["time_to_retrieval_ms"] for turn in turns if "time_to_retrieval_ms" in turn
+        ),
     }
 
 
@@ -199,12 +223,17 @@ def load_live(env_file):
         raise EvalUnavailable("The local scheme index is missing. Run python setup_db.py.")
 
     from app import QueryRequest, rag_system, run_text_query
+    from langchain_core.callbacks import BaseCallbackHandler
 
     if not rag_system.vectorstore.get(limit=1, include=[])["ids"]:
         raise EvalUnavailable("The local scheme index is empty. Run python setup_db.py.")
 
-    def run_query(**kwargs):
-        return run_text_query(QueryRequest(**kwargs))
+    def run_query(on_retrieval, **kwargs):
+        class RetrievalCapture(BaseCallbackHandler):
+            def on_retriever_end(self, documents, **_):
+                on_retrieval(documents)
+
+        return run_text_query(QueryRequest(**kwargs), callbacks=[RetrievalCapture()])
 
     settings = {
         "model": rag_system.llm.model_name,

@@ -88,9 +88,17 @@ class ChatEvalFixtureTests(unittest.TestCase):
         self.assertNotIn("metrics", report)
 
     def test_failed_turn_skips_its_follow_up_and_keeps_errors_sanitized(self):
-        query = Mock(side_effect=RuntimeError("Synthetic sensitive error text"))
+        def fail_after_retrieval(on_retrieval, **_):
+            on_retrieval([SimpleNamespace(page_content="Scheme Name: PM-KISAN", metadata={})])
+            raise RuntimeError("Synthetic sensitive error text")
+
+        query = Mock(side_effect=fail_after_retrieval)
         results = replay(self.dataset, query, {})
         self.assertEqual(query.call_count, len(self.dataset["cases"]))
         self.assertEqual(results[2]["turns"][0]["error"], {"type": "RuntimeError"})
         self.assertEqual(results[2]["turns"][1]["error"], {"type": "PriorTurnFailed"})
-        self.assertEqual(summarize(results)["completed_turns"], 0)
+        self.assertEqual(results[2]["turns"][0]["recall_at_5"], 0.5)
+        metrics = summarize(results)
+        self.assertEqual(metrics["completed_turns"], 0)
+        self.assertIsNone(metrics["latency_ms"]["p95"])
+        self.assertIsNotNone(metrics["time_to_retrieval_ms"]["p95"])
