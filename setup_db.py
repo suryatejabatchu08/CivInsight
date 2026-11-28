@@ -79,6 +79,14 @@ Tags: {scheme.get('tags', 'N/A')}
     
     return documents
 
+def scheme_text_splitter():
+    return RecursiveCharacterTextSplitter(
+        chunk_size=1500,
+        chunk_overlap=150,
+        length_function=len,
+    )
+
+
 def build_vectorstore(documents):
     """
     Build vector database from documents
@@ -90,11 +98,7 @@ def build_vectorstore(documents):
     )
     
     print("Splitting documents into chunks...")
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1500,
-        chunk_overlap=150,
-        length_function=len
-    )
+    text_splitter = scheme_text_splitter()
     
     texts = text_splitter.create_documents(documents)
     

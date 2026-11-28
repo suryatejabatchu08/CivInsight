@@ -1,6 +1,7 @@
 import os
 import requests
 import json
+from dataclasses import dataclass
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 from langchain.text_splitter import RecursiveCharacterTextSplitter
@@ -10,6 +11,7 @@ from langchain.chains import RetrievalQA
 from langchain.prompts import PromptTemplate
 from langchain.memory import ConversationBufferMemory
 from langchain.chains import ConversationalRetrievalChain
+from langchain_core.documents import Document
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -575,6 +577,15 @@ class QueryResponse(BaseModel):
     sources: List[str]
     session_id: str
 
+
+@dataclass
+class TextQueryRun:
+    response: QueryResponse
+    english_question: str
+    english_answer: str
+    passages: List[Document]
+
+
 class AudioRequest(BaseModel):
     text: str
     language: Optional[str] = "en"
@@ -698,6 +709,11 @@ async def query_schemes(request: QueryRequest):
     3. Translate answer back to user's selected language
     4. Maintain conversation history per session
     """
+    return run_text_query(request).response
+
+
+def run_text_query(request: QueryRequest) -> TextQueryRun:
+    """Run the text query and retain the evidence used to build the public response."""
     if not request.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty")
     
@@ -745,17 +761,23 @@ async def query_schemes(request: QueryRequest):
             final_answer = answer_english
         
         # Step 4: Extract sources
+        passages = result['source_documents']
         sources = []
-        for doc in result['source_documents'][:3]:
+        for doc in passages[:3]:
             sources.append(doc.page_content[:200] + "...")
         
         # Note: Audio is NOT generated automatically
         # User must call /generate-audio endpoint when they click the speaker button
         
-        return QueryResponse(
-            answer=final_answer,
-            sources=sources,
-            session_id=request.session_id
+        return TextQueryRun(
+            response=QueryResponse(
+                answer=final_answer,
+                sources=sources,
+                session_id=request.session_id
+            ),
+            english_question=english_question,
+            english_answer=answer_english,
+            passages=passages,
         )
     
     except Exception as e:

@@ -1,0 +1,28 @@
+name: Chat eval fixtures
+
+on:
+  push:
+    paths:
+      - "evals/**"
+      - ".github/workflows/chat-eval.yml"
+  pull_request:
+    paths:
+      - "evals/**"
+      - ".github/workflows/chat-eval.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: /evals/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: python -m unittest discover -s evals -p 'test_*.py' -v

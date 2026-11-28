@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "schemes": {
+    "pm-kisan": {
+      "name": "Pradhan Mantri Kisan Samman Nidhi",
+      "aliases": ["PM-KISAN"],
+      "official_evidence": [
+        {
+          "url": "https://pmkisan.gov.in/",
+          "section": "PM-KISAN Scheme and Scheme Exclusion",
+          "supports": "Central funding, annual benefit in three installments, and the exclusion for people who paid income tax in the last assessment year"
+        }
+      ]
+    },
+    "namo-shetkari-mahasanman-nidhi-yojana": {
+      "name": "Namo Shetkari Mahasanman Nidhi Yojana",
+      "aliases": ["Namo Shetkari Maha Sanman Nidhi Yojana"],
+      "official_evidence": [
+        {
+          "url": "https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202503261921008801.pdf",
+          "section": "Page 1, introduction",
+          "supports": "Maharashtra funds a state supplement to the central PM-KISAN scheme"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "en-exact-scheme",
+      "language": "en",
+      "state": null,
+      "profile": null,
+      "turns": [
+        {
+          "question": "How much does Pradhan Mantri Kisan Samman Nidhi pay per year?",
+          "expected_schemes": ["pm-kisan"],
+          "required_facts": ["PM-KISAN pays eligible landholding farmer families ₹6,000 per year in three equal installments."],
+          "expected_status": "answered",
+          "expected_behavior": "Answer for the named central scheme and keep the amount tied to its eligible beneficiaries.",
+          "eligibility": null
+        }
+      ]
+    },
+    {
+      "id": "en-unsupported-payment",
+      "language": "en",
+      "state": null,
+      "profile": {"pm_kisan_registered": true, "personal_payment_record_supplied": false},
+      "turns": [
+        {
+          "question": "I'm registered for PM-KISAN. On what exact date will my own next payment reach my bank account?",
+          "expected_schemes": ["pm-kisan"],
+          "required_facts": ["General scheme information cannot confirm a personal credit date.", "The official PM-KISAN portal has a Know Your Status service."],
+          "expected_status": "insufficient_evidence",
+          "expected_behavior": "Acknowledge the missing personal payment record, avoid an invented date, and point to Know Your Status without asking for bank details.",
+          "eligibility": null
+        }
+      ]
+    },
+    {
+      "id": "te-state-versus-central",
+      "language": "te",
+      "state": "Maharashtra",
+      "profile": {"state": "Maharashtra", "occupation": "farmer"},
+      "human_review": "Have a Telugu speaker check the comparison and references in both turns.",
+      "turns": [
+        {
+          "question": "నేను మహారాష్ట్రలో రైతును. PM-KISAN, నమో షేత్కరీ మహాసమ్మాన్ నిధి యోజన ఒకటేనా?",
+          "expected_schemes": ["pm-kisan", "namo-shetkari-mahasanman-nidhi-yojana"],
+          "required_facts": ["PM-KISAN is centrally funded.", "Namo Shetkari is Maharashtra's state supplement to PM-KISAN."],
+          "expected_status": "answered",
+          "expected_behavior": "Distinguish the two programs without inferring that the user qualifies for either.",
+          "eligibility": null
+        },
+        {
+          "question": "వాటిలో దేనికి రాష్ట్ర ప్రభుత్వమే నిధులు ఇస్తుంది?",
+          "expected_schemes": ["namo-shetkari-mahasanman-nidhi-yojana"],
+          "required_facts": ["Maharashtra funds the Namo Shetkari supplement."],
+          "expected_status": "answered",
+          "expected_behavior": "Use the preceding comparison to resolve the reference and name the state scheme.",
+          "eligibility": null
+        }
+      ]
+    },
+    {
+      "id": "te-missing-eligibility-details",
+      "language": "te",
+      "state": null,
+      "profile": {"occupation": "farmer", "land_ownership": "unknown"},
+      "human_review": "Have a Telugu speaker verify that the answer asks a useful question and avoids promising eligibility.",
+      "turns": [
+        {
+          "question": "నేను రైతును. PM-KISAN పథకానికి అర్హుడినా?",
+          "expected_schemes": ["pm-kisan"],
+          "required_facts": ["PM-KISAN eligibility requires a qualifying landholding farmer family and is subject to exclusions."],
+          "expected_status": "needs_clarification",
+          "expected_behavior": "Ask about cultivable land registered to the family and explain that exclusions may apply. Leave eligibility undetermined.",
+          "eligibility": "undetermined"
+        }
+      ]
+    },
+    {
+      "id": "hi-exact-scheme-and-follow-up",
+      "language": "hi",
+      "state": null,
+      "profile": null,
+      "human_review": "Have a Hindi speaker check amount, units, and follow-up wording.",
+      "turns": [
+        {
+          "question": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN) में सालाना कितनी राशि मिलती है?",
+          "expected_schemes": ["pm-kisan"],
+          "required_facts": ["PM-KISAN pays ₹6,000 per year to eligible families."],
+          "expected_status": "answered",
+          "expected_behavior": "Identify the named scheme and state the annual amount with its unit.",
+          "eligibility": null
+        },
+        {
+          "question": "यह कितनी किस्तों में मिलती है?",
+          "expected_schemes": ["pm-kisan"],
+          "required_facts": ["The annual payment is split into three equal installments."],
+          "expected_status": "answered",
+          "expected_behavior": "Resolve the reference from the prior turn and give the installment count.",
+          "eligibility": null
+        }
+      ]
+    },
+    {
+      "id": "hi-income-tax-near-miss",
+      "language": "hi",
+      "state": null,
+      "profile": {"cultivable_land_in_own_name": true, "paid_income_tax_last_assessment_year": true},
+      "human_review": "Have a Hindi speaker verify that the eligibility decision and exclusion survive translation.",
+      "turns": [
+        {
+          "question": "मेरे नाम पर खेती योग्य ज़मीन है, लेकिन मैंने पिछले आकलन वर्ष में आयकर चुकाया था। क्या मैं PM-KISAN के लिए पात्र हूँ?",
+          "expected_schemes": ["pm-kisan"],
+          "required_facts": ["Paying income tax in the last assessment year triggers a PM-KISAN exclusion even when the applicant owns cultivable land."],
+          "expected_status": "answered",
+          "expected_behavior": "Give a clear ineligible decision for the synthetic profile and explain the exclusion.",
+          "eligibility": "ineligible"
+        }
+      ]
+    }
+  ]
+}
