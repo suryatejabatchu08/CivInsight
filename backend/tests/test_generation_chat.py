@@ -227,5 +227,14 @@ async def test_api_calls_shared_contract_and_keeps_error_envelope(monkeypatch):
             assert response.status_code == 503
             assert response.json()["error"]["code"] == "retrieval_unavailable"
             assert "credential" not in response.text
+
+            def translation_offline(*_, **__):
+                raise TranslationUnavailable("private translator detail")
+
+            monkeypatch.setattr(TranslationService, "translate_text", staticmethod(translation_offline))
+            response = await client.post("/api/chat", json={"message": "ప్రయోజనం ఏమిటి?", "language": "te"})
+            assert response.status_code == 503
+            assert response.json()["error"]["code"] == "generation_unavailable"
+            assert "private translator detail" not in response.text
     finally:
         config.get_settings.cache_clear()

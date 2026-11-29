@@ -262,26 +262,32 @@ def ragas_scorers():
     }
 
 
-async def score_report(report, limit=None, delay_seconds=0):
+async def score_report(report, limit=None, delay_seconds=0, resume=False):
+    previous = report.get("ragas", {})
     records = []
     for run in report["configurations"].values():
         records.extend(run["records"][:limit])
         if limit is not None:
             for record in run["records"][limit:]:
-                record["ragas"] = {metric: {"skipped": "Score limit reached."} for metric in RAGAS_METRICS}
+                if not resume or "ragas" not in record:
+                    record["ragas"] = {metric: {"skipped": "Score limit reached."} for metric in RAGAS_METRICS}
     if not any(record["case"]["answerability"] == "answerable" and record["contexts"] for record in records):
-        report["ragas"] = {"blocked_reason": "No answerable case has retrieved context to score."}
+        report["ragas"] = {**previous, "blocked_reason": "No answerable case has retrieved context to score."}
         return False
     try:
         client, settings, scorers = ragas_scorers()
     except ValueError as exc:
-        report["ragas"] = {"blocked_reason": str(exc)}
+        report["ragas"] = {**previous, "blocked_reason": str(exc)}
         return False
     except Exception as exc:
-        report["ragas"] = {"blocked_reason": f"Evaluator requirements are unavailable ({type(exc).__name__})."}
+        report["ragas"] = {
+            **previous, "blocked_reason": f"Evaluator requirements are unavailable ({type(exc).__name__}).",
+        }
         return False
-    report["ragas"] = settings
     try:
+        if resume and previous.get("judge_model") and any(previous.get(key) != value for key, value in settings.items()):
+            raise ValueError("Resume with the original Ragas version, judge model and embedding model.")
+        report["ragas"] = settings
         for record in records:
             case = record["case"]
             fields = {
@@ -290,8 +296,11 @@ async def score_report(report, limit=None, delay_seconds=0):
                                        for chunk in record["contexts"]],
                 "reference": case["reference_answer"],
             }
-            record["ragas"] = scores = {}
+            scores = record.setdefault("ragas", {}) if resume else {}
+            record["ragas"] = scores
             for metric, used_fields in METRIC_FIELDS.items():
+                if resume and "score" in scores.get(metric, {}):
+                    continue
                 arguments = {field: fields[field] for field in used_fields}
                 if (case["answerability"] != "answerable" or not all(arguments.values())
                         or ("response" in used_fields and record.get("outcome") != "answered")):
@@ -337,6 +346,7 @@ def main():
     score.add_argument("--output", type=Path, default=EVAL_DIR / "results" / "generation-scored.json")
     score.add_argument("--limit", type=int, help="Score the first N records per configuration.")
     score.add_argument("--delay-seconds", type=float, default=0, help="Pause after each metric to respect provider quotas.")
+    score.add_argument("--resume", action="store_true", help="Keep existing scores from the same evaluator and retry missing values.")
     combine = commands.add_parser("combine")
     combine.add_argument("--cases", type=Path, default=CASES_PATH)
     combine.add_argument("--knowledge", type=Path, default=EVAL_DIR / "knowledge_cases.json")
@@ -363,7 +373,10 @@ def main():
                       for run in report["configurations"].values())
     else:
         report = load_json(args.report)
-        success = asyncio.run(score_report(report, args.limit, args.delay_seconds))
+        try:
+            success = asyncio.run(score_report(report, args.limit, args.delay_seconds, args.resume))
+        except ValueError as exc:
+            parser.error(str(exc))
     report["summary"] = summarize(report)
     save_json(args.output, report)
     print(json.dumps({"summary": report["summary"], "ragas": report.get("ragas")}, indent=2))

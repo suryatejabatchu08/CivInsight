@@ -45,7 +45,7 @@ python -m venv evaluation/.venv
 
 Ragas 0.4 collections use a Groq judge with `RAGAS_GROQ_API_KEY` or the runtime key and `RAGAS_GROQ_MODEL` or the configured chat model. Answer relevancy uses local FastEmbed with `RAGAS_EMBEDDING_MODEL` defaulting to `BAAI/bge-small-en-v1.5`. `RAGAS_EMBEDDING_CACHE` can point at a populated model cache. The same model family can favor its own style or errors, so treat judge scores as directional. The scorer evaluates the English answer before localization. Human language review remains separate.
 
-The JSON summary includes score means and denominators for faithfulness, answer relevancy, factual correctness, context recall, citation validity, abstention accuracy, and required facts. Missing evidence, a failed provider, or an intentional score limit leaves the applicable score unavailable. Use `--delay-seconds` to pace generation cases or individual Ragas metrics when provider limits are tight. The cost in the summary covers generation and its translation fallback. It does not include Ragas judge calls.
+The JSON summary includes score means and denominators for faithfulness, answer relevancy, factual correctness, context recall, citation validity, abstention accuracy, and required facts. Missing evidence, a failed provider, or an intentional score limit leaves the applicable score unavailable. Use `--delay-seconds` to pace generation cases or individual Ragas metrics when provider limits are tight. To retry missing scores, pass the scored report to `score --resume` with the same judge and embeddings. The cost in the summary covers generation and its translation fallback. It does not include Ragas judge calls.
 
 ## Verify the implementation
 
