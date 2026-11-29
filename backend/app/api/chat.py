@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from ..config import get_settings
 from ..rag import generator, retriever
 from ..schemas import ChatRequest, ChatResponse, ErrorResponse
+from ..services.translation import TranslationUnavailable
 from .errors import VALIDATION_RESPONSE, api_error
 
 router = APIRouter(tags=["chat"])
@@ -15,19 +16,13 @@ router = APIRouter(tags=["chat"])
 )
 def chat(request: ChatRequest) -> ChatResponse:
     try:
-        chunks = retriever.retrieve(
-            request.message,
-            filters=request.filters.model_dump(exclude_none=True),
-            top_k=get_settings().retrieval_top_k,
-            strategy="hybrid",
-        )
+        return generator.run_chat(request, get_settings()).response
     except retriever.RetrievalUnavailable as exc:
-        raise api_error(503, "retrieval_unavailable", str(exc)) from exc
-
-    if not chunks:
-        return ChatResponse(answer="", language=request.language, status="no_results")
-
-    try:
-        return generator.generate_answer(request, chunks)
+        raise api_error(503, "retrieval_unavailable", "The scheme search is temporarily unavailable.") from exc
+    except TranslationUnavailable as exc:
+        raise api_error(503, "generation_unavailable", "Translation is temporarily unavailable. Try again or choose English.") from exc
     except generator.GenerationUnavailable as exc:
-        raise api_error(503, "generation_unavailable", str(exc)) from exc
+        error = api_error(503, "generation_unavailable", str(exc))
+        if exc.retry_after:
+            error.headers = {"Retry-After": exc.retry_after}
+        raise error from exc
