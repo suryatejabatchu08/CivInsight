@@ -14,10 +14,12 @@ const suggestions = [
 const fieldClass = 'min-w-0 w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink'
 
 function conversationHistory(turns) {
-  return turns.filter(({ response }) => response && response.status !== 'placeholder').flatMap(({ request, response }) => [
-    { role: 'user', content: request.message },
-    ...(response.answer ? [{ role: 'assistant', content: response.answer.slice(0, limit) }] : []),
-  ]).slice(-8)
+  return turns.filter(({ response }) => response && response.status !== 'placeholder')
+    .slice(-4)
+    .flatMap(({ request, response }) => [
+      { role: 'user', content: request.message },
+      ...(response.answer ? [{ role: 'assistant', content: response.answer.slice(0, limit) }] : []),
+    ])
 }
 
 export default function Chat() {

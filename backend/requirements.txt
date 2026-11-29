@@ -9,6 +9,7 @@ SpeechRecognition>=3.14,<4
 pydub==0.25.1
 qdrant-client[fastembed]>=1.16.2,<2
 tokenizers>=0.15,<1
+tiktoken>=0.8,<1
 portalocker>=2.7,<5
 # Hugging Face Hub 1.x requires a newer Click than gTTS supports.
 huggingface-hub>=0.34,<1

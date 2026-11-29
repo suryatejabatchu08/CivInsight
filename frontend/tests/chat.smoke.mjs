@@ -40,6 +40,9 @@ try {
       await held
       return fulfill({ error: { code: 'generation_unavailable', message: 'Please retry.' } }, 503)
     }
+    if (requests.at(-1).message === 'No matching schemes') {
+      return fulfill({ answer: '', language: 'te', status: 'no_results', sources: [] })
+    }
     return fulfill({
       answer: '**పథకం** వివరాలు [1]\n- మొదటి ప్రయోజనం\n<span id="unsafe-html">Plain text only</span>',
       language: 'te', status: 'success',
@@ -73,10 +76,28 @@ try {
   await page.getByRole('link', { name: '[1]', exact: true }).click()
   assert.match(page.url(), /#source-1-1$/)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+
+  const latestTurn = () => page.getByRole('article', { name: 'Conversation turn' }).last()
+  for (const text of ['Second question', 'Third question', 'Fourth question', 'No matching schemes', 'Follow-up']) {
+    await question.fill(text)
+    await page.getByRole('button', { name: 'Send question' }).click()
+    if (text === 'No matching schemes') {
+      await latestTurn().getByText('The scheme search found no sources', { exact: false }).waitFor()
+    } else {
+      await latestTurn().getByText('Example Scheme', { exact: false }).waitFor()
+    }
+  }
+  const sentHistory = requests.at(-1).history
+  assert.deepEqual(sentHistory.map(({ role }) => role), [
+    'user', 'assistant', 'user', 'assistant', 'user', 'assistant', 'user',
+  ])
+  assert.deepEqual(sentHistory.filter(({ role }) => role === 'user').map(({ content }) => content), [
+    'Second question', 'Third question', 'Fourth question', 'No matching schemes',
+  ])
   await page.getByRole('button', { name: 'New chat' }).click()
   await page.getByText('What would you like to know?').waitFor()
   assert.equal(await page.getByRole('article', { name: 'Conversation turn' }).count(), 0)
-  console.log('Chat browser smoke passed: draft, Telugu, filters, loading, failure/retry, citations, safe markup, mobile and reset.')
+  console.log('Chat browser smoke passed: draft, Telugu, filters, loading, retry, citations, safe markup, mobile, paired history and reset.')
 } finally {
   try {
     await browser?.close()

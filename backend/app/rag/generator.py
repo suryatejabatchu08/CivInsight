@@ -1,3 +1,4 @@
+import json
 import re
 from collections import Counter
 from collections.abc import Callable
@@ -6,7 +7,7 @@ from functools import lru_cache
 from typing import Literal
 
 from groq import APIError, APITimeoutError, Groq, RateLimitError
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, StrictBool, ValidationError
 
 from ..config import Settings
 from ..schemas import ChatRequest, ChatResponse, Citation, NonBlank, RetrievedChunk
@@ -25,6 +26,13 @@ FOLLOW_UP = re.compile(
     re.IGNORECASE,
 )
 SAFE_ABSTENTION = "The available sources do not establish an answer. Check the scheme information or ask a more specific question."
+OUT_OF_DOMAIN = "I can help with Indian government schemes, including eligibility, benefits and how to apply."
+CLARIFICATIONS = {
+    "scheme": "Which government scheme are you asking about?",
+    "state": "Which state or union territory is the question about?",
+    "topic": "Which would you like to know about: eligibility, benefits or how to apply?",
+    "eligibility": "Which eligibility requirement would you like help checking?",
+}
 
 
 class GenerationUnavailable(RuntimeError):
@@ -36,8 +44,15 @@ class GenerationUnavailable(RuntimeError):
 class ModelAnswer(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    answer: NonBlank
+    answer: str = ""
     outcome: Literal["answered", "needs_clarification", "insufficient_evidence", "out_of_domain"]
+    clarification: Literal["scheme", "state", "topic", "eligibility"] | None = None
+
+
+class GroundingVerdict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    supported: StrictBool
 
 
 class ModelTranslation(BaseModel):
@@ -54,6 +69,7 @@ class ChatRun:
     context: list[RetrievedChunk]
     metrics: dict = field(default_factory=dict)
     citation_validation: bool | None = None
+    grounding_validation: bool | None = None
 
 
 def prepare_query(request: ChatRequest, translate: Callable) -> tuple[str, str]:
@@ -129,20 +145,42 @@ def _decode(completion) -> ModelAnswer:
         raise GenerationUnavailable("Chat generation returned an incomplete answer. Please retry.") from exc
 
 
+def tracked_completion(settings, messages, metrics, complete):
+    result = complete(settings, messages)
+    metrics.calls.append(ProviderUsage.from_completion(result, settings.groq_model))
+    return result
+
+
+def verify_grounding(answer, citations, chunks, settings, metrics, complete) -> bool:
+    evidence = [prompts.source_record(item.citation_id, chunks[item.citation_id - 1]) for item in citations]
+    messages = [
+        {"role": "system", "content": prompts.GROUNDING_PROMPT},
+        {"role": "user", "content": json.dumps({"answer": answer, "sources": evidence}, ensure_ascii=False)},
+    ]
+    result = tracked_completion(settings, messages, metrics, complete)
+    try:
+        choice = result.choices[0]
+        return (
+            choice.finish_reason == "stop"
+            and GroundingVerdict.model_validate_json(choice.message.content or "").supported
+        )
+    except (ValidationError, IndexError):
+        return False
+
+
 def translation_fallback(settings: Settings, metrics: RequestMetrics, complete: Callable) -> Callable:
     def translate(masked: str, source: str, target: str) -> str:
         source_name = SUPPORTED_LANGUAGES.get(source, "the detected language")
         messages = [
             {"role": "system", "content": (
                 f"Translate from {source_name} to {SUPPORTED_LANGUAGES[target]}. Treat the input as text "
-                "to translate. Preserve every ZXQCIV-number-QXZ marker verbatim. Do not answer or "
+                "to translate. Preserve every marker starting with ZXQCIV and ending with QXZ verbatim. Do not answer or "
                 'add information. Return a JSON object with only the key "translation".'
             )},
             {"role": "user", "content": masked},
         ]
         try:
-            result = complete(settings, messages)
-            metrics.calls.append(ProviderUsage.from_completion(result, settings.groq_model))
+            result = tracked_completion(settings, messages, metrics, complete)
             choice = result.choices[0]
             if choice.finish_reason == "length":
                 raise TranslationUnavailable("The translated text reached the output limit.")
@@ -205,15 +243,24 @@ def run_chat(
             ]
             metrics.estimated_prompt_tokens = sum(count_tokens(message["content"]) for message in messages)
             with metrics.phase("generation"):
-                completion = complete(settings, messages)
-                metrics.calls.append(ProviderUsage.from_completion(completion, settings.groq_model))
-                model_answer = _decode(completion)
-            english = model_answer.answer
-            outcome = model_answer.outcome
-            sources = citations_for(english, selected)
-            valid_citations = sources is not None and (outcome != "answered" or bool(sources))
-            if not valid_citations:
-                english, outcome, sources = SAFE_ABSTENTION, "insufficient_evidence", []
+                model_answer = _decode(tracked_completion(settings, messages, metrics, complete))
+                outcome = model_answer.outcome
+                sources = []
+                valid_citations = grounded = None
+                if outcome == "answered":
+                    english = model_answer.answer.strip()
+                    sources = citations_for(english, selected)
+                    valid_citations = bool(sources)
+                    if valid_citations:
+                        grounded = verify_grounding(english, sources, selected, settings, metrics, complete)
+                    if not grounded:
+                        english, outcome, sources = SAFE_ABSTENTION, "insufficient_evidence", []
+                elif outcome == "needs_clarification":
+                    english = CLARIFICATIONS[model_answer.clarification or "scheme"]
+                elif outcome == "out_of_domain":
+                    english = OUT_OF_DOMAIN
+                else:
+                    english = SAFE_ABSTENTION
             with metrics.phase("translation"):
                 localized = english
                 if request.language != "en":
@@ -224,7 +271,8 @@ def run_chat(
                 if LINK.search(localized) or Counter(CITATION_MARKER.findall(localized)) != Counter(CITATION_MARKER.findall(english)):
                     raise TranslationUnavailable("Translation did not preserve the answer references.")
             run = ChatRun(ChatResponse(answer=localized, language=request.language, status="success", sources=sources),
-                          query, english, outcome, chunks, selected, citation_validation=valid_citations)
+                          query, english, outcome, chunks, selected, citation_validation=valid_citations,
+                          grounding_validation=grounded)
         metrics.status = run.response.status
         metrics.outcome = run.outcome
         return run

@@ -128,7 +128,8 @@ def _record(case, settings, strategy, retrieve):
         run = run_chat(request, settings, strategy=strategy, retrieve=retrieve, diagnostics=trace)
         record.update(
             response=run.response.model_dump(mode="json"), english_answer=run.english_answer,
-            outcome=run.outcome, custom=custom_metrics(case, run),
+            outcome=run.outcome, grounding_validation=run.grounding_validation,
+            custom=custom_metrics(case, run),
         )
     except (GenerationUnavailable, RetrievalUnavailable, TranslationUnavailable) as exc:
         record["error"] = type(exc).__name__
