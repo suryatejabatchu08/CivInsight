@@ -1,4 +1,4 @@
-# CivInsight 2.0
+# CivInsight
 
 CivInsight is a multilingual discovery and question-answering app for Indian government schemes. Explore the searchable catalog or ask about benefits, eligibility, and how to apply. Chat retrieves ranked passages from Qdrant, generates answers with Groq, and checks the claims against their citations. It includes language and scheme filters, links to scheme details, and browser voice controls where supported.
 
