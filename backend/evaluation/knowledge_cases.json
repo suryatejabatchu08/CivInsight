@@ -1,0 +1,170 @@
+[
+  {
+    "id": "exact-jan-dhan",
+    "query": "Pradhan Mantri Jan Dhan Yojana",
+    "labels": [
+      {
+        "scheme_id": "pmjdy",
+        "section": "description"
+      }
+    ],
+    "evidence": "The overview describes the national financial inclusion mission and banking for unbanked adults."
+  },
+  {
+    "id": "no-pucca-house",
+    "query": "Under PMAY Urban, can a family that already owns a pucca house apply?",
+    "labels": [
+      {
+        "scheme_id": "pmay-u",
+        "section": "eligibility"
+      }
+    ],
+    "evidence": "The eligibility section explicitly rules out applicants or family members who own a pucca house."
+  },
+  {
+    "id": "class-eight",
+    "query": "Is there a national merit scholarship for schoolchildren from low-income households after Class 8?",
+    "labels": [
+      {
+        "scheme_id": "nmmss",
+        "section": "description"
+      }
+    ],
+    "evidence": "The overview describes the means-cum-merit scholarship, parental income condition and school grade group."
+  },
+  {
+    "id": "hospital-delivery",
+    "query": "What programme covers free delivery, diagnostics and transport at a government hospital?",
+    "labels": [
+      {
+        "scheme_id": "jssk",
+        "section": "benefits"
+      }
+    ],
+    "evidence": "The benefits list includes free delivery, diagnostics and transport."
+  },
+  {
+    "id": "maternity-criteria",
+    "query": "What are the pregnancy and wage-loss conditions for Pradhan Mantri Matru Vandana Yojana?",
+    "labels": [
+      {
+        "scheme_id": "pmmvy",
+        "section": "eligibility"
+      }
+    ],
+    "evidence": "The eligibility passage lists pregnancy and wage loss, among other conditions."
+  },
+  {
+    "id": "partial-disability",
+    "query": "What is the partial permanent disability payout under Pradhan Mantri Suraksha Bima Yojana?",
+    "labels": [
+      {
+        "scheme_id": "pmsby",
+        "section": "benefits"
+      }
+    ],
+    "evidence": "The benefits distinguish the one-eye or one-hand/foot payout."
+  },
+  {
+    "id": "pension-after-60",
+    "query": "How much minimum monthly pension can an Atal Pension Yojana subscriber get at age 60?",
+    "labels": [
+      {
+        "scheme_id": "apy",
+        "section": "benefits"
+      }
+    ],
+    "evidence": "The benefits list five monthly pension amounts that begin at 60."
+  },
+  {
+    "id": "lpg-documents",
+    "query": "Does the original Pradhan Mantri Ujjwala Yojana list bank details and proof of address among its documents?",
+    "labels": [
+      {
+        "scheme_id": "pmuy",
+        "section": "documents_required"
+      }
+    ],
+    "evidence": "The documents passage lists proof of address, bank account number and IFSC."
+  },
+  {
+    "id": "lpg-forms",
+    "query": "Where can I obtain the KYC and supplementary forms for Ujjwala 2.0?",
+    "labels": [
+      {
+        "scheme_id": "pmuy2",
+        "section": "application_process"
+      }
+    ],
+    "evidence": "The application steps say to download the forms or obtain them from an LPG distributor."
+  },
+  {
+    "id": "kcc-online",
+    "query": "How does a farmer apply for a Kisan Credit Card on a bank website?",
+    "labels": [
+      {
+        "scheme_id": "kcc",
+        "section": "application_process"
+      }
+    ],
+    "evidence": "The application passage describes selecting KCC, completing the form and submitting it."
+  },
+  {
+    "id": "amma-vodi",
+    "query": "How does Andhra Pradesh's Jagananna Amma Vodi transfer money to eligible mothers or guardians?",
+    "labels": [
+      {
+        "scheme_id": "jav",
+        "section": "benefits"
+      }
+    ],
+    "evidence": "The benefit passage describes a deposit into the beneficiary's bank or post office savings account."
+  },
+  {
+    "id": "assam-loans",
+    "query": "Which Assam programme subsidises bank education loans for students pursuing higher education?",
+    "labels": [
+      {
+        "scheme_id": "aaelss",
+        "section": "description"
+      }
+    ],
+    "evidence": "The overview identifies the Assam finance department's higher education loan subsidy."
+  },
+  {
+    "id": "telangana-worksite",
+    "query": "Is a Telangana building worker eligible for Disability Relief after a temporary worksite disablement?",
+    "labels": [
+      {
+        "scheme_id": "dr-tbocwwb",
+        "section": "eligibility"
+      }
+    ],
+    "evidence": "The passage distinguishes temporary and permanent disablement for registered workers after a worksite accident."
+  },
+  {
+    "id": "himachal-health",
+    "query": "What document does a registered street vendor need to enrol in Himachal's HIMCARE?",
+    "labels": [
+      {
+        "scheme_id": "himcare",
+        "section": "documents_required"
+      }
+    ],
+    "evidence": "The documents record identifies an attested registration certificate for street vendors."
+  },
+  {
+    "id": "banker-central",
+    "query": "What is the eligibility rule against owning a pucca house under PMAY-Urban for a Delhi household?",
+    "labels": [
+      {
+        "scheme_id": "pmay-u",
+        "section": "eligibility"
+      }
+    ],
+    "evidence": "PMAY-Urban is Central in the source corpus. The eligibility section gives the rule.",
+    "filters": {
+      "state": "Delhi"
+    }
+  }
+]
