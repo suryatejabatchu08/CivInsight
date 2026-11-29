@@ -1,7 +1,11 @@
+import hashlib
 import json
+import os
 import re
+import tempfile
 from collections.abc import Callable
 from functools import lru_cache
+from pathlib import Path
 
 from ..schemas import HistoryMessage, RetrievedChunk
 
@@ -49,7 +53,17 @@ def estimate_offline_tokens(text: str) -> int:
 
 @lru_cache(maxsize=1)
 def token_counter() -> Callable[[str], int]:
+    # A cache miss makes tiktoken fetch the vocabulary without a request timeout.
+    # Use the offline estimate until a valid local vocabulary is available.
+    vocabulary = "https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken"
+    checksum = "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    cache_dir = os.getenv("TIKTOKEN_CACHE_DIR", os.getenv("DATA_GYM_CACHE_DIR", tempfile.gettempdir() + "/data-gym-cache"))
+    if not cache_dir:
+        return estimate_offline_tokens
     try:
+        cache_file = Path(cache_dir) / hashlib.sha1(vocabulary.encode()).hexdigest()
+        if hashlib.sha256(cache_file.read_bytes()).hexdigest() != checksum:
+            return estimate_offline_tokens
         import tiktoken
 
         encoding = tiktoken.get_encoding("o200k_base")
