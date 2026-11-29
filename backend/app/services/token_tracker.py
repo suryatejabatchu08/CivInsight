@@ -43,6 +43,33 @@ def estimated_cost(input_tokens, output_tokens, settings: Settings) -> float | N
     return (input_tokens * input_price + output_tokens * output_price) / 1_000_000
 
 
+def _terminal_summary(metrics: dict) -> str:
+    def duration(stage: str) -> str:
+        milliseconds = metrics[f"{stage}_ms"]
+        return f"{milliseconds / 1000:,.2f} s" if milliseconds >= 1000 else f"{milliseconds:,.2f} ms"
+
+    def tokens(field: str) -> str:
+        value = metrics[field]
+        return f"{value:,}" if value is not None else "unavailable"
+
+    outcome = metrics["outcome"] or "unavailable"
+    cost = metrics["estimated_inference_cost"]
+    cost_label = f"{cost:.6g}" if cost is not None else "unavailable"
+    return "\n".join((
+        f"Chat request  {metrics['request_id']}",
+        f"  Result      {metrics['status']} / {outcome}",
+        f"  Model       {metrics['model']}  |  Language {metrics['language']}",
+        f"  Retrieval   {metrics['retrieval_strategy']}  |  "
+        f"{metrics['retrieved_chunks']} retrieved  |  {metrics['context_chunks']} in context",
+        f"  Latency     {duration('total')} total  |  {duration('retrieval')} retrieval  |  "
+        f"{duration('generation')} generation  |  {duration('translation')} translation",
+        f"  Tokens      {tokens('total_tokens')} total  |  {tokens('input_tokens')} input  |  "
+        f"{tokens('output_tokens')} output",
+        f"  Provider    {len(metrics['provider_calls'])} calls  |  "
+        f"{tokens('estimated_prompt_tokens')} estimated prompt tokens  |  Estimated cost {cost_label}",
+    ))
+
+
 @dataclass
 class RequestMetrics:
     language: str
@@ -93,10 +120,7 @@ class RequestMetrics:
             "estimated_inference_cost": estimated_cost(input_tokens, output_tokens, settings),
             "provider_calls": [asdict(call) for call in self.calls],
         }
-        logger.info("RAG request %s", "  ".join(
-            f"{name}={value if value is not None else 'unavailable'}"
-            for name, value in result.items() if name != "provider_calls"
-        ))
+        logger.info("%s", _terminal_summary(result))
         if settings.enable_jsonl_logging:
             path = Path(os.getenv("CHAT_JSONL_PATH") or DATA_DIR / "chat-usage.jsonl")
             try:

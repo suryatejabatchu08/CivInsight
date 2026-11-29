@@ -77,6 +77,16 @@ def test_offline_token_estimate_keeps_passages_larger_than_byte_budget(monkeypat
         prompts.token_counter.cache_clear()
 
 
+def test_missing_tokenizer_cache_skips_network_loader(monkeypatch, tmp_path):
+    monkeypatch.setenv("TIKTOKEN_CACHE_DIR", str(tmp_path))
+    monkeypatch.setattr(tiktoken, "get_encoding", lambda _: pytest.fail("Unexpected tokenizer load"))
+    prompts.token_counter.cache_clear()
+    try:
+        assert prompts.token_counter() is prompts.estimate_offline_tokens
+    finally:
+        prompts.token_counter.cache_clear()
+
+
 def test_prompt_history_keeps_recent_user_and_assistant_pairs():
     request = ChatRequest(message="New question", history=[
         {"role": "assistant", "content": "Orphan"},
@@ -283,6 +293,11 @@ def test_provider_usage_cost_and_jsonl(tmp_path, monkeypatch, caplog):
     assert saved == run.metrics
     assert saved["provider_calls"] == [{"model": "fixture-model", "input_tokens": 1000,
                                          "output_tokens": 500, "total_tokens": 1500}] * 2
+    summaries = [record.getMessage() for record in caplog.records if record.name == "app.services.token_tracker"]
+    assert len(summaries) == 1
+    assert "success / answered" in summaries[0]
+    assert "3,000 total  |  2,000 input  |  1,000 output" in summaries[0]
+    assert "2 calls" in summaries[0]
     assert "Synthetic private request" not in path.read_text(encoding="utf-8") + caplog.text
 
 
