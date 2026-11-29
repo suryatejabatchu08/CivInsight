@@ -1,0 +1,10 @@
+**
+!backend/
+!backend/requirements.txt
+!backend/app/
+!backend/app/**
+backend/app/**/__pycache__/
+backend/app/**/*.pyc
+!backend/data/
+!backend/data/source/
+!backend/data/source/updated_data.csv

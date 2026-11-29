@@ -1,0 +1,4 @@
+ragas>=0.4.4,<0.5
+# Use the LangChain integration versions that do not require LangGraph.
+langchain>=0.3.27,<1
+langchain-openai<1

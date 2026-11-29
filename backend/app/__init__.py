@@ -1,0 +1,1 @@
+"""CivInsight FastAPI application."""
