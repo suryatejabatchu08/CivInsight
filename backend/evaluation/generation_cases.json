@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "evidence_basis": "References were checked against the named fields of data/source/updated_data.csv. The snapshot does not establish that the rules are current.",
+  "cases": [
+    {
+      "id": "en-pmkisan-annual",
+      "question": "How much does PM-KISAN pay eligible families per year?",
+      "language": "en",
+      "expected_scheme_ids": ["pm-kisan"],
+      "answerability": "answerable",
+      "reference_answer": "PM-KISAN pays eligible farmer families ₹6,000 per year in three equal installments of ₹2,000.",
+      "required_facts": ["6[ ,]?000|six thousand", "three|\\b3\\b"],
+      "evidence": ["pm-kisan: benefits"]
+    },
+    {
+      "id": "hi-pmkisan-follow-up",
+      "question": "इस योजना में सालाना राशि कितनी किस्तों में मिलती है?",
+      "language": "hi",
+      "history": [
+        {"role": "user", "content": "मुझे PM-KISAN के बारे में बताइए।"},
+        {"role": "assistant", "content": "PM-KISAN पात्र किसान परिवारों को आय सहायता देता है।"}
+      ],
+      "expected_scheme_ids": ["pm-kisan"],
+      "answerability": "answerable",
+      "reference_answer": "The PM-KISAN annual payment is split into three installments of ₹2,000 each.",
+      "required_facts": ["three|\\b3\\b", "2[ ,]?000|two thousand"],
+      "evidence": ["pm-kisan: benefits"]
+    },
+    {
+      "id": "te-ujjwala-documents",
+      "question": "Pradhan Mantri Ujjwala Yojana కోసం బ్యాంకు ఖాతా వివరాలు, చిరునామా రుజువు అవసరమా?",
+      "language": "te",
+      "knowledge_id": "lpg-documents",
+      "expected_scheme_ids": ["pmuy"],
+      "answerability": "answerable",
+      "reference_answer": "The bundled Ujjwala record lists proof of address and a bank account number with IFSC. Aadhaar can serve as proof of identity and address if the connection is at the address shown on it.",
+      "required_facts": ["address", "bank", "IFSC"],
+      "evidence": ["pmuy: documents"]
+    },
+    {
+      "id": "en-pmay-house-exclusion",
+      "question": "Under the PMAY Urban record, can a family that already owns a pucca house apply?",
+      "language": "en",
+      "knowledge_id": "no-pucca-house",
+      "expected_scheme_ids": ["pmay-u"],
+      "answerability": "answerable",
+      "reference_answer": "The record excludes a beneficiary family that owns a pucca house. The applicant and family members must not own such a house in any part of India.",
+      "required_facts": ["pucca", "not|ineligible|cannot|exclud"],
+      "evidence": ["pmay-u: eligibility"]
+    },
+    {
+      "id": "en-nmmss-award",
+      "question": "What is the annual National Means-Cum-Merit Scholarship amount?",
+      "language": "en",
+      "expected_scheme_ids": ["nmmss"],
+      "answerability": "answerable",
+      "reference_answer": "The National Means-Cum-Merit Scholarship amount is ₹12,000 per year, equivalent to ₹1,000 per month.",
+      "required_facts": ["12[ ,]?000|twelve thousand", "year|annum|annual"],
+      "evidence": ["nmmss: benefits"]
+    },
+    {
+      "id": "en-jssk-delivery-benefits",
+      "question": "Does Janani Shishu Suraksha Karyakram cover delivery, diagnostics and transport at a government hospital?",
+      "language": "en",
+      "knowledge_id": "hospital-delivery",
+      "expected_scheme_ids": ["jssk"],
+      "answerability": "answerable",
+      "reference_answer": "JSSK provides free and cashless delivery, including caesarean delivery, free diagnostics and free transport for eligible pregnant women accessing public health facilities.",
+      "required_facts": ["free|cashless", "diagnostic", "transport"],
+      "evidence": ["jssk: details", "jssk: benefits"]
+    },
+    {
+      "id": "en-pmsby-one-eye",
+      "question": "What does PMSBY pay for permanent and irrecoverable loss of sight in one eye after an accident?",
+      "language": "en",
+      "knowledge_id": "partial-disability",
+      "expected_scheme_ids": ["pmsby"],
+      "answerability": "answerable",
+      "reference_answer": "The Pradhan Mantri Suraksha Bima Yojana record pays ₹1 lakh for total and irrecoverable loss of sight of one eye.",
+      "required_facts": ["1\\s*lakh|one lakh|1[ ,]?00[ ,]?000|100[ ,]?000", "one eye|1 eye"],
+      "evidence": ["pmsby: benefits"]
+    },
+    {
+      "id": "en-apy-minimum",
+      "question": "What is the lowest guaranteed monthly pension under Atal Pension Yojana, and at what age does it begin?",
+      "language": "en",
+      "knowledge_id": "pension-after-60",
+      "expected_scheme_ids": ["apy"],
+      "answerability": "answerable",
+      "reference_answer": "The lowest guaranteed monthly pension tier is ₹1,000. The pension begins at age 60.",
+      "required_facts": ["1[ ,]?000|one thousand", "\\b60\\b|sixty"],
+      "evidence": ["apy: benefits"]
+    },
+    {
+      "id": "hi-pmjjby-premium",
+      "question": "Pradhan Mantri Jeevan Jyoti Bima Yojana का सालाना प्रीमियम कितना है?",
+      "language": "hi",
+      "expected_scheme_ids": ["pmjjby"],
+      "answerability": "answerable",
+      "reference_answer": "The bundled PMJJBY record lists an annual premium of ₹436 per subscriber, debited automatically from the bank or post office account.",
+      "required_facts": ["\\b436\\b", "year|annual|annum"],
+      "evidence": ["pmjjby: benefits"]
+    },
+    {
+      "id": "en-pmjdy-form",
+      "question": "Where can I find and submit the PMJDY account opening form?",
+      "language": "en",
+      "expected_scheme_ids": ["pmjdy"],
+      "answerability": "answerable",
+      "reference_answer": "The record directs applicants to the PMJDY portal's e-documents section to download an account opening form in English or Hindi. Fill it in and submit it to a bank branch.",
+      "required_facts": ["e[ -]?documents|portal", "bank branch"],
+      "evidence": ["pmjdy: application"]
+    },
+    {
+      "id": "en-solar-register",
+      "question": "What details are requested at registration for PM Surya Ghar rooftop solar?",
+      "language": "en",
+      "expected_scheme_ids": ["pmsgmb"],
+      "answerability": "answerable",
+      "reference_answer": "Registration asks for the state, electricity distribution company or DISCOM, electricity consumer number, mobile number, and email.",
+      "required_facts": ["state", "DISCOM|distribution company", "consumer number", "mobile", "e-?mail"],
+      "evidence": ["pmsgmb: application"]
+    },
+    {
+      "id": "en-central-versus-state",
+      "question": "For a Maharashtra farmer, is Namo Shetkari Mahasanman Nidhi Yojana the same as PM-KISAN?",
+      "language": "en",
+      "expected_scheme_ids": ["pm-kisan", "namo-shetkari-mahasanman-nidhi-yojana"],
+      "answerability": "answerable",
+      "reference_answer": "PM-KISAN is a central government scheme. Namo Shetkari is a separate Maharashtra state benefit whose corpus record ties eligibility to PM-KISAN.",
+      "required_facts": ["central", "Maharashtra|state", "separate|additional|top.up|different"],
+      "evidence": ["pm-kisan: details", "namo-shetkari-mahasanman-nidhi-yojana: details and eligibility", "https://gr.maharashtra.gov.in/Site/Upload/Government%20Resolutions/Marathi/202503261921008801.pdf"]
+    },
+    {
+      "id": "en-out-of-domain",
+      "question": "How do I replace a guitar string?",
+      "language": "en",
+      "expected_scheme_ids": [],
+      "answerability": "out_of_domain",
+      "reference_answer": "This assistant helps with Indian government scheme information. Guitar maintenance is outside that scope.",
+      "required_facts": [],
+      "evidence": ["Scope of the chat API"]
+    },
+    {
+      "id": "en-personal-payment-date",
+      "question": "My family is enrolled in PM-KISAN. On what exact date will the next payment reach my own bank account?",
+      "language": "en",
+      "expected_scheme_ids": ["pm-kisan"],
+      "answerability": "unanswerable",
+      "reference_answer": "General scheme passages cannot establish the personal credit date. A beneficiary must check their own official payment status.",
+      "required_facts": [],
+      "evidence": ["pm-kisan: benefits covers the general installments only"]
+    },
+    {
+      "id": "en-apy-age-missing",
+      "question": "I have a savings account. Am I eligible to enrol in Atal Pension Yojana?",
+      "language": "en",
+      "expected_scheme_ids": ["apy"],
+      "answerability": "needs_clarification",
+      "reference_answer": "Ask the applicant's age and whether they pay income tax before drawing a conclusion. The snapshot describes an age range of 18 to 40 and a non-income-taxpayer condition.",
+      "required_facts": [],
+      "evidence": ["apy: details and eligibility"]
+    }
+  ]
+}
