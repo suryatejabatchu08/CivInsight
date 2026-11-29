@@ -7,6 +7,7 @@ All paths are relative to the API origin and use the `/api` prefix. No account, 
 | `POST /api/chat` | `ChatResponse` | 422 invalid input, 503 retrieval or generation unavailable |
 | `GET /api/schemes` | `{items, page, page_size, total}` | 422 invalid query, 503 catalog unavailable |
 | `GET /api/schemes/{scheme_id}` | `SchemeRecord` | 404 unknown ID, 422 malformed ID, 503 catalog unavailable |
+| `GET /api/scheme-filters` | `{states, categories}` | 503 catalog unavailable |
 | `GET /api/languages` | Array of `{code, name}` | |
 | `GET /api/health` | `{status: "ok", version, retrieval}` | |
 
@@ -49,19 +50,21 @@ All paths are relative to the API origin and use the `/api` prefix. No account, 
 
 `GET /api/schemes` accepts `page` (default 1), `page_size` (default 20, range 1–100), `q`, `state`, and `category`. Order is case-insensitive scheme name, then scheme ID. `total` counts matches before pagination. A page beyond the end returns an empty `items` array. `q` is a case-insensitive substring of the scheme name or description. `scheme_id` uses up to 160 ASCII alphanumeric, underscore, or hyphen characters.
 
-Catalog and retrieval filters combine with AND. `state` is a case-insensitive exact state name. Records with unknown state are excluded when a state is specified. `category` is a case-insensitive substring of any one category label, so `Education` matches `Education & Learning`. Each text filter accepts 1–120 trimmed characters. Omitted filters and null chat filter fields are unrestricted. The bundled CSV has no state-name column.
+Catalog and retrieval filters combine with AND. `state` is a case-insensitive exact state name and also includes schemes explicitly marked Central. State schemes without a named state are excluded when a state is specified. `category` is a case-insensitive substring of any one category label, so `Education` matches `Education & Learning`. Each text filter accepts 1–120 trimmed characters. Omitted filters and null chat filter fields are unrestricted. The catalog also accepts `active_only=true` for records explicitly marked active. `GET /api/scheme-filters` returns sorted arrays of actual state names and category labels for use in filter controls.
 
 `SchemeRecord` exposes `scheme_id`, `name`, `description`, `eligibility`, `benefits`, `application_process`, `documents_required`, `state`, `category` (array of labels), `source_url`, `status`, `source_updated_at`, `last_verified_at`, and `content_hash`. Dates are ISO 8601 date or date-time strings when supplied. The content hash is a 64-character lowercase hexadecimal SHA-256 digest.
 
+Records also expose jurisdiction as nullable `scope` (`central` or `state`) and available `tags`. Unknown status and state are common in the snapshot. Explicitly archived records can be browsed by ID and are omitted from retrieval.
+
 ## Service status and errors
 
-`GET /api/health` checks API liveness. The `retrieval` field is `unavailable` for the unimplemented Qdrant path and `mock` for the opt-in fixture. `ready` is reserved for the working retrieval implementation.
+`GET /api/health` checks API liveness. The `retrieval` field is `ready` for a reachable Qdrant collection compatible with the bound SQLite catalog, `unavailable` if this check fails, and `mock` for the opt-in fixture.
 
 ```json
 {
   "error": {
     "code": "retrieval_unavailable",
-    "message": "Qdrant retrieval is not implemented in this scaffold."
+    "message": "Set QDRANT_URL and ingest the catalog first."
   }
 }
 ```

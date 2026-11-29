@@ -17,12 +17,21 @@ class Settings(BaseModel):
     retrieval_mode: Literal["qdrant", "mock"] = "qdrant"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     schemes_data_path: Path = DATA_DIR / "source" / "updated_data.csv"
+    catalog_db_path: Path = DATA_DIR / "catalog.sqlite3"
+    embedding_cache_path: Path = DATA_DIR / "embeddings"
 
     qdrant_url: str | None = None
     qdrant_api_key: SecretStr | None = None
     qdrant_collection: str = Field(default="civinsight_dev", min_length=1)
     dense_embedding_model: str = Field(default="BAAI/bge-small-en-v1.5", min_length=1)
     sparse_embedding_model: str = Field(default="Qdrant/bm25", min_length=1)
+    qdrant_timeout: int = Field(default=10, ge=1)
+    hnsw_m: int = Field(default=16, ge=4)
+    hnsw_ef_construct: int = Field(default=100, ge=16)
+    hnsw_ef: int = Field(default=64, ge=1)
+    embedding_threads: int = Field(default=4, ge=1)
+    embedding_batch_size: int = Field(default=16, ge=1)
+    ingest_batch_size: int = Field(default=32, ge=1)
 
     groq_api_key: SecretStr | None = None
     groq_model: str = Field(default="openai/gpt-oss-20b", min_length=1)
@@ -31,8 +40,8 @@ class Settings(BaseModel):
 
     retrieval_top_k: int = Field(default=5, gt=0)
     retrieval_candidate_k: int = Field(default=10, gt=0)
-    chunk_target_tokens: int = Field(default=300, gt=0)
-    chunk_max_tokens: int = Field(default=450, gt=0)
+    chunk_target_tokens: int = Field(default=300, ge=24)
+    chunk_max_tokens: int = Field(default=450, ge=24, le=512)
     chunk_overlap_tokens: int = Field(default=40, ge=0)
     max_context_tokens: int = Field(default=2500, gt=0)
     max_output_tokens: int = Field(default=600, gt=0)
@@ -59,6 +68,7 @@ def get_settings() -> Settings:
         for name in Settings.model_fields
         if values.get(name.upper()) not in ("", None)
     }
-    if "schemes_data_path" in configured:
-        configured["schemes_data_path"] = BACKEND_DIR / configured["schemes_data_path"]
+    for name in ("schemes_data_path", "catalog_db_path", "embedding_cache_path"):
+        if name in configured:
+            configured[name] = BACKEND_DIR / configured[name]
     return Settings.model_validate(configured)

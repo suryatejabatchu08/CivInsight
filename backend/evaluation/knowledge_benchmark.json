@@ -1,0 +1,115 @@
+{
+  "corpus_sha256": "0090acb23f629eada7bcf7dffe4e8bb4ac9f0249e59419a6d8708a1889572590",
+  "cases_sha256": "3cc6c56890e2ae98d022bb057cb8225ebe2019fe54bff0eef7262391bdb51ac3",
+  "dense_model": "BAAI/bge-small-en-v1.5",
+  "sparse_model": "Qdrant/bm25",
+  "k": 5,
+  "candidate_k": 10,
+  "runs": {
+    "A": {
+      "profile": "legacy",
+      "strategy": "dense",
+      "indexed_schemes": 150,
+      "collection": "ci_l150",
+      "points": 569,
+      "indexed_vectors": 0,
+      "collection_status": "green",
+      "payload_indexes": {
+        "scheme_id": 569,
+        "section": 569,
+        "status": 0,
+        "scope": 569,
+        "category_keys": 569,
+        "state_key": 0
+      },
+      "metrics": {
+        "scheme": {
+          "hit_rate": 0.9333333333333333,
+          "precision": 0.18666666666666668,
+          "recall": 0.9333333333333333,
+          "mrr": 0.9
+        },
+        "section": {
+          "hit_rate": 0.8,
+          "precision": 0.16,
+          "recall": 0.8,
+          "mrr": 0.6888888888888889
+        }
+      },
+      "queries": 15,
+      "scored_queries": 15,
+      "mean_latency_ms": 38.011133344843984,
+      "p95_latency_ms": null
+    },
+    "B": {
+      "profile": "section",
+      "strategy": "dense",
+      "indexed_schemes": 150,
+      "collection": "ci_s150",
+      "points": 853,
+      "indexed_vectors": 853,
+      "collection_status": "green",
+      "payload_indexes": {
+        "category_keys": 853,
+        "state_key": 0,
+        "scope": 853,
+        "section": 853,
+        "status": 0,
+        "scheme_id": 853
+      },
+      "metrics": {
+        "scheme": {
+          "hit_rate": 0.9333333333333333,
+          "precision": 0.18666666666666668,
+          "recall": 0.9333333333333333,
+          "mrr": 0.9333333333333333
+        },
+        "section": {
+          "hit_rate": 0.9333333333333333,
+          "precision": 0.18666666666666668,
+          "recall": 0.9333333333333333,
+          "mrr": 0.7777777777777778
+        }
+      },
+      "queries": 15,
+      "scored_queries": 15,
+      "mean_latency_ms": 38.39625333591054,
+      "p95_latency_ms": null
+    },
+    "C": {
+      "profile": "section",
+      "strategy": "hybrid",
+      "indexed_schemes": 150,
+      "collection": "ci_s150",
+      "points": 853,
+      "indexed_vectors": 853,
+      "collection_status": "green",
+      "payload_indexes": {
+        "status": 0,
+        "category_keys": 853,
+        "scheme_id": 853,
+        "scope": 853,
+        "state_key": 0,
+        "section": 853
+      },
+      "metrics": {
+        "scheme": {
+          "hit_rate": 1.0,
+          "precision": 0.2,
+          "recall": 1.0,
+          "mrr": 0.9666666666666667
+        },
+        "section": {
+          "hit_rate": 0.9333333333333333,
+          "precision": 0.18666666666666668,
+          "recall": 0.9333333333333333,
+          "mrr": 0.7888888888888889
+        }
+      },
+      "queries": 15,
+      "scored_queries": 15,
+      "mean_latency_ms": 38.28112666960806,
+      "p95_latency_ms": null
+    }
+  }
+}

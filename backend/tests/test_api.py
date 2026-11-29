@@ -11,6 +11,7 @@ from app.ingestion.normalizer import normalize_scheme
 from app.main import app
 from app.rag.retriever import retrieve
 from app.schemas import LanguageCode, RetrievedChunk
+from app.services import storage
 
 
 @pytest.fixture
@@ -19,15 +20,24 @@ def anyio_backend():
 
 
 @pytest.fixture
-async def client(monkeypatch):
+async def client(monkeypatch, catalog_path):
     monkeypatch.setenv("APP_ENV", "test")
     monkeypatch.setenv("RETRIEVAL_MODE", "qdrant")
-    monkeypatch.setenv("SCHEMES_DATA_PATH", str(DATA_DIR / "source" / "updated_data.csv"))
+    monkeypatch.setenv("CATALOG_DB_PATH", str(catalog_path))
+    monkeypatch.setenv("QDRANT_URL", "")
     get_settings.cache_clear()
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as test_client:
         yield test_client
     get_settings.cache_clear()
+
+
+@pytest.fixture(scope="module")
+def catalog_path(tmp_path_factory):
+    path = tmp_path_factory.mktemp("catalog") / "schemes.sqlite3"
+    with storage.open_catalog(path, write=True) as db:
+        storage.publish(db, load_schemes(DATA_DIR / "source" / "updated_data.csv"), "snapshot", indexed=False)
+    return path
 
 
 @pytest.mark.anyio
@@ -112,7 +122,11 @@ async def test_catalog_pagination_filters_and_unknown_source_fields(client):
     assert len(filtered["items"]) == 2
     assert all(any("education" in label.casefold() for label in item["category"]) for item in filtered["items"])
     unknown_state = await client.get("/api/schemes", params={"state": "Telangana"})
-    assert unknown_state.json()["total"] == 0
+    assert unknown_state.json()["total"] == 541
+    assert all(item["scope"] == "central" for item in unknown_state.json()["items"])
+    assert (await client.get("/api/schemes", params={"active_only": True})).json()["total"] == 0
+    facets = (await client.get("/api/scheme-filters")).json()
+    assert facets["states"] == [] and "Education & Learning" in facets["categories"]
     assert (await client.get("/api/schemes", params={"page_size": 101})).status_code == 422
     assert (await client.get("/api/schemes/does-not-exist")).status_code == 404
 
@@ -126,8 +140,8 @@ def test_json_import_and_metadata_only_update_stable_hash(tmp_path):
     )
     record = load_schemes(catalog)[0]
     assert record.state is None
-    assert record.eligibility == "First\nSecond"
-    assert record.category == ["Science, IT & Communications", "Education & Learning"]
+    assert record.eligibility == "- First\n- Second"
+    assert record.category == ["Education & Learning", "Science, IT & Communications"]
 
     verified = normalize_scheme({**record.model_dump(mode="json"), "last_verified_at": "2025-01-30"})
     assert verified.scheme_id == record.scheme_id

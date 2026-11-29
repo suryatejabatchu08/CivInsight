@@ -17,4 +17,6 @@ The retrieval interface is synchronous and receives an English search query, opt
 
 Developer 1 can develop retrieval and catalog changes independently of Groq. Preserve the documented filter semantics when mapping filters to Qdrant, for example by expanding a category substring against the known labels and applying exact payload matches. Developer 2 can exercise the retrieval shape using `APP_ENV=development` and `RETRIEVAL_MODE=mock`, then wire translation, generation, and citation handling without a Qdrant server. The synthetic chunk only exercises control flow and has no catalog counterpart.
 
+For real retrieval, set `RETRIEVAL_MODE=qdrant`, configure Qdrant and the SQLite catalog, and run ingestion. The retrieval signature, chunk fields and error type stay compatible. Home and Scheme Details supply optional Chat draft text in the `q` query parameter. Generation may read this as the initial composer value.
+
 Label evaluation queries against actual scheme IDs, preserve the original baseline configuration, and record corpus version, strategy, model, and metrics with each completed benchmark. Use the [API contract](api-contract.md) for client integration.

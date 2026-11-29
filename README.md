@@ -1,6 +1,6 @@
 # CivInsight 2.0
 
-CivInsight is a multilingual discovery and question-answering app for Indian government schemes. This initialization provides the React shell, a read-only scheme catalog, and the contracts for retrieval and conversation development.
+CivInsight is a multilingual discovery and question-answering app for Indian government schemes. The knowledge module supports searchable scheme details and dense, sparse and hybrid retrieval from reviewed data.
 
 ## Local development
 
@@ -13,10 +13,11 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m app.ingestion.sync --catalog-only
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
 
-Open `http://localhost:8000/docs` for OpenAPI or call `GET http://localhost:8000/api/health`. The bundled catalog and languages API run without credentials. For synthetic chat fixtures set `RETRIEVAL_MODE=mock` in `backend/.env` and restart the API. Mock mode requires `APP_ENV=development` or `test`.
+Open `http://localhost:8000/docs` for OpenAPI or call `GET http://localhost:8000/api/health`. The browse-only catalog and languages API run without credentials. To enable real retrieval, configure Qdrant and run the sync command again without `--catalog-only`. For synthetic chat fixtures set `RETRIEVAL_MODE=mock` in `backend/.env` and restart the API. Mock mode requires `APP_ENV=development` or `test`.
 
 ### React
 
@@ -42,5 +43,6 @@ python -m venv evaluation/.venv
 
 - [Architecture and original RAG baseline](docs/architecture.md)
 - [API contract](docs/api-contract.md)
+- [Knowledge ingestion, Qdrant setup and retrieval evaluation](docs/knowledge-retrieval.md)
 - [Developer ownership and integration sequence](docs/collaboration.md)
 - [Initialization report](docs/initialization-report.md)
