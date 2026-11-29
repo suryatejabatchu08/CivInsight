@@ -1,16 +1,45 @@
-*.sqlite3
-*.log
-__pycache__/
-*.pyc
-*.pyo
-chroma_db/
+# Local configuration and credentials
 .env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.enc
+
+# Python and Node build artifacts
 .venv/
+venv/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+dist/
+.next/
+*.log
+
+# Local inventories, databases and evaluation output
+*.db
+*.db-*
+*.sqlite*
+*.jsonl
+backend/data/*
+!backend/data/source/
+backend/data/source/*
+!backend/data/source/updated_data.csv
+!backend/data/source/schemes_extracted.json
+backend/evaluation/results/*
+!backend/evaluation/results/.gitkeep
+
+# Local legacy checkout and runtime artifacts
+chroma_db/
 test_chroma_db/
+encrypted_uploads/
+SchemeSync-FE/
 check_versions.py
 INSTALLATION_GUIDE.md
 requirements_ordered.txt
 package_versions.txt
-SchemeSync-FE/
 translator.py
-user_profiles.db
