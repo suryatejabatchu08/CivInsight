@@ -1,52 +1,55 @@
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Annotated
 
 from fastapi import APIRouter, Query
 
 from ..config import get_settings
-from ..schemas import ErrorResponse, FilterValue, SchemeFilters, SchemeId, SchemePage, SchemeRecord
-from ..services.storage import load_catalog
+from ..schemas import CatalogFilters, ErrorResponse, FilterValue, SchemeFilters, SchemeId, SchemePage, SchemeRecord
+from ..services import storage
 from .errors import VALIDATION_RESPONSE, api_error
 
 router = APIRouter(tags=["schemes"])
+CATALOG_UNAVAILABLE = {503: {"model": ErrorResponse}}
 
 
-def _catalog() -> dict[str, SchemeRecord]:
+@contextmanager
+def _catalog() -> Iterator[sqlite3.Connection]:
     try:
-        return load_catalog(get_settings().schemes_data_path)
-    except (OSError, ValueError) as exc:
-        raise api_error(503, "catalog_unavailable", "The scheme catalog could not be loaded.") from exc
+        with storage.open_catalog(get_settings().catalog_db_path) as catalog:
+            yield catalog
+    except (OSError, sqlite3.Error, ValueError) as exc:
+        raise api_error(503, "catalog_unavailable", "The scheme catalog is unavailable. Import the catalog first.") from exc
 
 
-@router.get(
-    "/schemes",
-    response_model=SchemePage,
-    responses={**VALIDATION_RESPONSE, 503: {"model": ErrorResponse}},
-)
+@router.get("/schemes", response_model=SchemePage, responses={**VALIDATION_RESPONSE, **CATALOG_UNAVAILABLE})
 def list_schemes(
     state: FilterValue | None = None,
     category: FilterValue | None = None,
     q: Annotated[FilterValue | None, Query(description="Search names and descriptions.")] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    active_only: bool = False,
 ) -> SchemePage:
-    filters = SchemeFilters(state=state, category=category)
-    term = q.casefold() if q else ""
-    matches = [
-        scheme for scheme in _catalog().values()
-        if filters.matches(scheme.state, scheme.category)
-        and (not term or term in scheme.name.casefold() or term in (scheme.description or "").casefold())
-    ]
-    offset = (page - 1) * page_size
-    return SchemePage(items=matches[offset:offset + page_size], page=page, page_size=page_size, total=len(matches))
+    with _catalog() as catalog:
+        return storage.list_schemes(catalog, SchemeFilters(state=state, category=category), q, active_only, page, page_size)
+
+
+@router.get("/scheme-filters", response_model=CatalogFilters, responses=CATALOG_UNAVAILABLE)
+def catalog_filters() -> CatalogFilters:
+    with _catalog() as catalog:
+        return storage.catalog_filters(catalog)
 
 
 @router.get(
     "/schemes/{scheme_id}",
     response_model=SchemeRecord,
-    responses={**VALIDATION_RESPONSE, 404: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    responses={**VALIDATION_RESPONSE, 404: {"model": ErrorResponse}, **CATALOG_UNAVAILABLE},
 )
 def scheme_details(scheme_id: SchemeId) -> SchemeRecord:
-    scheme = _catalog().get(scheme_id)
+    with _catalog() as catalog:
+        scheme = storage.get_scheme(catalog, scheme_id)
     if scheme is None:
         raise api_error(404, "scheme_not_found", "No scheme was found for this ID.")
     return scheme

@@ -21,7 +21,9 @@ class SchemeRecord(BaseModel):
     application_process: str | None = None
     documents_required: str | None = None
     state: str | None = None
+    scope: Literal["central", "state"] | None = None
     category: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
     source_url: HttpUrl | None = None
     status: str | None = None
     source_updated_at: date | datetime | None = None
@@ -47,8 +49,8 @@ class SchemeFilters(BaseModel):
     state: FilterValue | None = None
     category: FilterValue | None = None
 
-    def matches(self, state: str | None, categories: list[str]) -> bool:
-        if self.state and (state is None or state.casefold() != self.state.casefold()):
+    def matches(self, state: str | None, categories: list[str], scope: str | None = None) -> bool:
+        if self.state and scope != "central" and (state is None or state.casefold() != self.state.casefold()):
             return False
         if self.category:
             return any(self.category.casefold() in category.casefold() for category in categories)
@@ -91,6 +93,11 @@ class SchemePage(BaseModel):
     page: int
     page_size: int
     total: int
+
+
+class CatalogFilters(BaseModel):
+    states: list[str]
+    categories: list[str]
 
 
 class Language(BaseModel):
